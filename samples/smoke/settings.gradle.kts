@@ -13,8 +13,14 @@ pluginManagement {
 
 includeBuild("../..") {
     dependencySubstitution {
-        substitute(module("org.minekot:minekot-toolchain-lint-rules"))
-            .using(project(":plugin:minekot-toolchain-lint-rules"))
+        substitute(module("org.minekot:minekot-kotlin"))
+            .using(project(":kotlin"))
+        substitute(module("org.minekot:minekot-testing"))
+            .using(project(":testing"))
+        substitute(module("org.minekot:minekot-adventure"))
+            .using(project(":adventure"))
+        substitute(module("org.minekot:minekot-codegen"))
+            .using(project(":codegen"))
     }
 }
 

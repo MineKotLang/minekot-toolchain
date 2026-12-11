@@ -1,60 +1,315 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AIAssistantCustomInstructionsStorage">
+    <option name="instructions">
+      <map>
+        <entry key="AIAssistant.VCS.GenerateCommitMessage">
+          <value>
+            <AIAssistantStoredInstruction>
+              <option name="actionId" value="AIAssistant.VCS.GenerateCommitMessage" />
+              <option name="content" value="Generate a Git commit message for this large changelist.&#10;&#10;First, analyze all changes and group them into the main logical themes. Ignore insignificant details such as formatting-only changes, generated files, import reordering, and repetitive file-level changes.&#10;&#10;Then produce:&#10;&#10;1. A concise Conventional Commit subject:&#10;   &lt;type&gt;(&lt;optional scope&gt;): &lt;summary&gt;&#10;&#10;2. A commit description with 2–20 bullet points covering:&#10;   - The main functional changes&#10;   - Important architectural or behavioral changes&#10;   - Notable fixes, migrations, or configuration changes&#10;   - The reason or goal of the changes, when clear from the diff&#10;&#10;Guidelines:&#10;- Use one primary commit type: feat, fix, refactor, docs, test, chore, build, or perf.&#10;- Keep the subject under 72 characters.&#10;- Use the imperative mood.&#10;- Describe logical changes, not individual files.&#10;- Consolidate related changes into one bullet.&#10;- Do not list every modified class or file.&#10;- Do not invent context that is not evident from the changes.&#10;- Return only the generated commit message." />
+            </AIAssistantStoredInstruction>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="AIDiffSettings">
     <option name="showAIDiff" value="false" />
   </component>
+  <component name="AgentSessionsTreeProjectOrder"><![CDATA[{}]]></component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="266db25a-ad6a-4a38-a392-21b3225b6122" name="Changes" comment="feat: introduce CI/CD conventions and migrate Maven repository URLs&#10;&#10;- Add the `ciCd` feature block to the toolchain extension to manage release pipelines, artifact bundling, and changelog generation.&#10;- Introduce new CI/CD Gradle tasks (e.g., `writeMineKotCiMetadata`, `prepareMineKotRelease`, `assembleMineKotRelease`) to enforce typed release conventions.&#10;- Add a GitHub Actions `release.yml` workflow for automated, verified deployments on protected tags.&#10;- Update `build.yml` to use Ubuntu 24.04, refine Gradle caching logic, and support workflow dispatch.&#10;- Migrate the default MineKot repository URLs from `maven.minekot.org` to `maven2.minekot.org` across the toolchain and project settings.&#10;- Enhance snapshot version detection to include `-dev.` Qualifiers in addition to `-SNAPSHOT`.&#10;- Bump the project version to `1.2.0` and initialize `CHANGELOG.md`.">
-      <change afterPath="$PROJECT_DIR$/libraries/codegen/core/src/main/kotlin/org/minekot/codegen/core/MineKotKotlinCode.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotCatching.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MineKotAnalysis.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotAnalysisRulesTest.kt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotKspStaging.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="266db25a-ad6a-4a38-a392-21b3225b6122" name="Changes" comment="refactor: consolidate toolchain modules for v2.0.0&#10;&#10;- Merge the split library modules into four src modules: kotlin,&#10;  adventure, codegen, and testing. Their cross-module dependencies&#10;  now use type-safe project accessors.&#10;- Move the Gradle plugin from plugin/toolchain to src/plugin, with&#10;  its resources and test fixtures.&#10;- Remove the lint-rules module and its custom rules, including the&#10;  comment-formatting and coroutine-preference rules. The plugin now&#10;  depends on detekt-formatting directly.&#10;- Move the shared subproject setup out of the root build script into&#10;  a buildSrc convention plugin. Drop the dotenv, shadow, and detekt&#10;  plugin aliases and the hardcoded artifact ID map from the root build.&#10;- Stop forcing check and Test tasks to always rerun.&#10;- Generate a minekot-toolchain-versions.properties resource that&#10;  records the toolchain, Kotlin, Detekt, inspections, kotlinx, and&#10;  Adventure versions.&#10;- Remove the KSP plugin-under-test classpath setup from plugin tests.&#10;- Add a CleanFinalArtifactsTask to the plugin.&#10;- Make the all-features fixture enable each library feature explicitly.&#10;- Simplify the smoke sample by dropping its resolution-cache overrides&#10;  and its explicit adventure and testing opt-outs.">
+      <change afterPath="$PROJECT_DIR$/.idea/jsonSchemas.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/buildSrc/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/buildSrc/settings.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/buildSrc/src/main/kotlin/convention.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/shieldcn-studio-project.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/ansi/MineKotAnsi.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/common/MineKotComponents.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/common/MineKotPlainText.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/json/MineKotAdventureJson.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageParser.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessagePlaceholders.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageValidation.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/test/kotlin/org/minekot/adventure/ansi/MineKotAnsiTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/test/kotlin/org/minekot/adventure/common/MineKotAdventureTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/test/kotlin/org/minekot/adventure/json/MineKotAdventureJsonTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/adventure/src/test/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/core/MineKotCodegenNames.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/core/MineKotGeneratedModels.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/core/MineKotGeneratedRenderers.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/core/MineKotKotlinCode.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspAnnotations.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspFiles.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspResolver.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspSymbols.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/test/kotlin/org/minekot/codegen/core/MineKotCodegenTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/codegen/src/test/kotlin/org/minekot/codegen/ksp/MineKotKspTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/atomic/MineKotAtomicRefs.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/atomic/MineKotGates.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/atomic/MineKotState.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/common/MineKotCatching.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/common/MineKotIdentifiers.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/common/MineKotParsing.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/common/MineKotResults.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/common/MineKotValidation.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotCoroutineResults.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotDispatchers.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotFlows.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotJobs.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/io/MineKotPathIo.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/io/MineKotPathTree.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/reflection/MineKotAnnotations.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/reflection/MineKotConstructors.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/reflection/MineKotProperties.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/reflection/MineKotServices.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonCodecs.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonConfig.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonDsl.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonObjects.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/atomic/MineKotAtomicTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/common/MineKotCommonTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/coroutines/MineKotCoroutinesTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/io/MineKotIoTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/reflection/MineKotReflectionTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/kotlin/src/test/kotlin/org/minekot/kotlin/serialization/MineKotSerializationTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/CleanFinalArtifactsTask.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotBuildHelpers.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotCiCdTasks.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotFileOperations.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotLintConfiguration.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotMarkdownVerifier.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotRulesResolution.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotToolchainConventions.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotToolchainDescriptors.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotToolchainExtension.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotToolchainPlugin.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/MineKotToolchainVersions.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/VerifyMineKotCodestyleTask.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/WriteMineKotCodestyleTask.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/kotlin/org/minekot/toolchain/WriteMineKotProjectFilesTask.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/codestyle/detekt.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/codestyle/intellij-code-style.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/codestyle/minekot-inspections.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/project/changelog" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/project/gitattributes" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/project/license" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/project/notice" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/main/resources/project/readme" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/kotlin/org/minekot/toolchain/MineKotToolchainPluginTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/kotlin/org/minekot/toolchain/MineKotToolchainUnitTest.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/all-features.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/build-options.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/ci-cd.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/conventions.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/default-disabled-lint.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/dependencies-enabled.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/disabled-features.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/dynamic-rules-default.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/dynamic-rules-lock.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/dynamic-rules-partial.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/format.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/initialize-dependencies.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/lint-options.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/lint.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/no-publishing.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/properties-conventions.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/publishing.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/repositories.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/serialization-custom.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/shadow-merge.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/shadow.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/smoke-dependencies.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/build/static-publishing.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/existing-workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/plugin/src/test/resources/fixtures/settings.gradle.kts.template" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/testing/build.gradle.kts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/testing/src/main/kotlin/org/minekot/kotlin/testing/MineKotTesting.kt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/testing/src/test/kotlin/org/minekot/kotlin/testing/MineKotTestingTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/dependabot.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/dependabot.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/workflows/build.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/build.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/workflows/codeql.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/codeql.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/workflows/release.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/release.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/codeStyles/Project.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/codeStyles/Project.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/codeStyles/codeStyleConfig.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/codeStyles/codeStyleConfig.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dictionaries/project.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dictionaries/project.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/discord.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/discord.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CHECKS.md" beforeDir="false" afterPath="$PROJECT_DIR$/CHECKS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NOTICE" beforeDir="false" afterPath="$PROJECT_DIR$/NOTICE" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CHECKS.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gradle.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/libs.versions.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/test/kotlin/org/minekot/codegen/core/MineKotCodegenTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/libraries/codegen/core/src/test/kotlin/org/minekot/codegen/core/MineKotCodegenTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotLibraryFeatures.kt" beforeDir="false" afterPath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotLibraryFeatures.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/test/kotlin/org/minekot/kotlin/common/MineKotCommonTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/libraries/kotlin/common/src/test/kotlin/org/minekot/kotlin/common/MineKotCommonTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/CommentFormattingRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/CommentFormattingRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/CoroutinePreferenceRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/CoroutinePreferenceRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ExplicitScopeInNestedScopeRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ExplicitScopeInNestedScopeRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ForbiddenTryCatchRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ForbiddenTryCatchRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/GradleDslConventionsRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/GradleDslConventionsRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ImportPolicyRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ImportPolicyRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/KotlinxPreferenceRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/KotlinxPreferenceRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MineKotAutoCorrection.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MineKotAutoCorrection.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MineKotRuleDescriptor.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MineKotRuleDescriptor.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MiniMessageTextRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MiniMessageTextRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MissingKDocRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/MissingKDocRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ResolvedApiPreferenceRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ResolvedApiPreferenceRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ResultHandlingRule.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/ResultHandlingRule.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRuleTestExtensions.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRuleTestExtensions.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRulesTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRulesTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotAssistedFixTasks.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotAssistedFixTasks.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotFormatTasks.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotFormatTasks.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotSemanticReviewTasks.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainExtension.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainExtension.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainPlugin.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainPlugin.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/detekt.yml" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/detekt.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/intellij-code-style.xml" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/intellij-code-style.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/notice" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/notice" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/kotlin/org/minekot/toolchain/MineKotToolchainPluginTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/plugin/toolchain/src/test/kotlin/org/minekot/toolchain/MineKotToolchainPluginTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" afterPath="$PROJECT_DIR$/gradle/wrapper/gradle-wrapper.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gradlew.bat" beforeDir="false" afterPath="$PROJECT_DIR$/gradlew.bat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/ansi/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/ansi/src/main/kotlin/org/minekot/adventure/ansi/MineKotAnsi.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/ansi/src/test/kotlin/org/minekot/adventure/ansi/MineKotAnsiTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/common/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/common/src/main/kotlin/org/minekot/adventure/common/MineKotComponents.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/common/src/main/kotlin/org/minekot/adventure/common/MineKotPlainText.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/common/src/test/kotlin/org/minekot/adventure/common/MineKotAdventureTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/json/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/json/src/main/kotlin/org/minekot/adventure/json/MineKotAdventureJson.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/json/src/test/kotlin/org/minekot/adventure/json/MineKotAdventureJsonTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/minimessage/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/minimessage/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageParser.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/minimessage/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessagePlaceholders.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/minimessage/src/main/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageValidation.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/adventure/minimessage/src/test/kotlin/org/minekot/adventure/minimessage/MineKotMiniMessageTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/main/kotlin/org/minekot/codegen/core/MineKotCodegenNames.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/main/kotlin/org/minekot/codegen/core/MineKotGeneratedModels.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/main/kotlin/org/minekot/codegen/core/MineKotGeneratedRenderers.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/main/kotlin/org/minekot/codegen/core/MineKotKotlinCode.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/core/src/test/kotlin/org/minekot/codegen/core/MineKotCodegenTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspAnnotations.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspFiles.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspResolver.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/src/main/kotlin/org/minekot/codegen/ksp/MineKotKspSymbols.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/codegen/ksp/src/test/kotlin/org/minekot/codegen/ksp/MineKotKspTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/atomic/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/atomic/src/main/kotlin/org/minekot/kotlin/atomic/MineKotAtomicRefs.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/atomic/src/main/kotlin/org/minekot/kotlin/atomic/MineKotGates.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/atomic/src/main/kotlin/org/minekot/kotlin/atomic/MineKotState.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/atomic/src/test/kotlin/org/minekot/kotlin/atomic/MineKotAtomicTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotCatching.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotIdentifiers.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotLibraryFeatures.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotParsing.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotResults.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/main/kotlin/org/minekot/kotlin/common/MineKotValidation.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/test/kotlin/org/minekot/kotlin/common/MineKotCommonTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/common/src/test/kotlin/org/minekot/kotlin/common/MineKotLibraryFeatureDescriptorTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotCoroutineResults.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotDispatchers.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotFlows.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/src/main/kotlin/org/minekot/kotlin/coroutines/MineKotJobs.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/coroutines/src/test/kotlin/org/minekot/kotlin/coroutines/MineKotCoroutinesTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/src/main/kotlin/org/minekot/kotlin/io/MineKotPathIo.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/src/main/kotlin/org/minekot/kotlin/io/MineKotPathTree.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/src/main/kotlin/org/minekot/kotlin/io/MineKotResources.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/src/main/kotlin/org/minekot/kotlin/io/MineKotUrls.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/io/src/test/kotlin/org/minekot/kotlin/io/MineKotIoTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/src/main/kotlin/org/minekot/kotlin/reflection/MineKotAnnotations.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/src/main/kotlin/org/minekot/kotlin/reflection/MineKotConstructors.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/src/main/kotlin/org/minekot/kotlin/reflection/MineKotProperties.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/src/main/kotlin/org/minekot/kotlin/reflection/MineKotServices.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/reflection/src/test/kotlin/org/minekot/kotlin/reflection/MineKotReflectionTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/serialization/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/serialization/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonCodecs.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/serialization/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonConfig.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/serialization/src/main/kotlin/org/minekot/kotlin/serialization/MineKotJsonObjects.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/serialization/src/test/kotlin/org/minekot/kotlin/serialization/MineKotSerializationTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/testing/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/testing/src/main/kotlin/org/minekot/kotlin/testing/MineKotTesting.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/libraries/kotlin/testing/src/test/kotlin/org/minekot/kotlin/testing/MineKotTestingTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/core/MineKotAnalysis.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/core/MineKotAutoCorrection.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/core/MineKotDetektCompatibility.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/core/MineKotRuleDescriptor.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/core/MineKotRuleSetProvider.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/formatting/CommentFormattingRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/formatting/LineWrappingRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/formatting/MiniMessageTextRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/formatting/StringTemplateBracesRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/formatting/TrailingCommaRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/language/CoroutinePreferenceRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/language/ForEachPreferenceRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/language/KotlinxPreferenceRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/language/ResolvedApiPreferenceRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/practices/ExplicitScopeInNestedScopeRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/practices/ForbiddenTryCatchRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/practices/MagicNumberRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/practices/MissingKDocRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/practices/ResultHandlingRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/structure/GradleDslConventionsRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/structure/ImportPolicyRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/kotlin/org/minekot/toolchain/lint/structure/SourceFilePolicyRule.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotAnalysisRulesTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRuleTestExtensions.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/lint-rules/src/test/kotlin/org/minekot/toolchain/lint/MineKotRulesTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/build.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotAssistedFixEngine.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotAssistedFixModels.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotAssistedFixTasks.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotCiCdTasks.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotFileOperations.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotFormatTasks.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotKspStaging.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotMarkdownVerifier.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotRulesResolution.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotSourceEditEngine.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainDescriptors.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainExtension.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotToolchainPlugin.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/MineKotTransactionalPublisher.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/VerifyMineKotCodestyleTask.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/WriteMineKotCodestyleTask.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/kotlin/org/minekot/toolchain/WriteMineKotProjectFilesTask.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/detekt.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/intellij-code-style.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/codestyle/minekot-inspections.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/changelog" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/license" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/notice" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project/readme" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/kotlin/org/minekot/toolchain/MineKotToolchainPluginTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/all-features.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/build-options.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/ci-cd.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/conventions.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/default-disabled-lint.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/dependencies-enabled.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/disabled-features.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/dynamic-rules-default.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/dynamic-rules-lock.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/dynamic-rules-partial.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/format.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/initialize-dependencies.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/lint-options.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/lint.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/no-publishing.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/properties-conventions.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/publishing.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/repositories.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/serialization-custom.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/shadow-merge.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/shadow.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/smoke-dependencies.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/build/static-publishing.gradle.kts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/existing-workspace.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin/toolchain/src/test/resources/fixtures/settings.gradle.kts.template" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/samples/smoke/.idea/codeStyles/MineKot.xml" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/.idea/codeStyles/MineKot.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/samples/smoke/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/samples/smoke/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/build.gradle.kts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/samples/smoke/config/detekt/minekot.yml" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/config/detekt/minekot.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/samples/smoke/minekot-review.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/samples/smoke/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/settings.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/samples/smoke/src/main/kotlin/Example.kt" beforeDir="false" afterPath="$PROJECT_DIR$/samples/smoke/src/main/kotlin/Example.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle.kts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,7 +317,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="445" />
+    <option name="cachedIndexableFilesCount" value="165" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="ExternalProjectsData">
@@ -83,29 +338,6 @@
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
                 <item name="minekot-toolchain" type="f1a62948:ProjectNode" />
               </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="minekot-toolchain" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-              </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="minekot-toolchain" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-                <item name="build" type="c8890929:TasksNode$1" />
-              </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="minekot-toolchain" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-                <item name="publishing" type="c8890929:TasksNode$1" />
-              </path>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="minekot-toolchain" type="f1a62948:ProjectNode" />
-                <item name="Tasks" type="e4a08cd1:TasksNode" />
-                <item name="verification" type="c8890929:TasksNode$1" />
-              </path>
             </expand>
             <select />
           </tree_state>
@@ -117,6 +349,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Kotlin Class" />
+        <option value="Kotlin Script MainKts.main" />
       </list>
     </option>
   </component>
@@ -125,6 +358,7 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RESET_MODE" value="MIXED" />
     <option name="SIGN_OFF_COMMIT" value="true" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -139,78 +373,87 @@
     &quot;accountId&quot;: &quot;ea5a7e0e-ec4d-41e4-b7e3-ea64d29eee71&quot;
   }
 }</component>
-  <component name="HighlightingSettingsPerFile">
-    <setting file="file://$USER_HOME$/.gradle/caches/9.6.1/transforms/7beb05e8deeb652f4cbbd601d765d107/transformed/maven/org/gradle/api/publish/maven/MavenPom.java" root0="SKIP_INSPECTION" />
-  </component>
   <component name="HugoPluginSettings">
     <option name="customHugoPath" value="" />
     <option name="defaultHugoNewOptions" value="" />
   </component>
+  <component name="KmpPackageLockUpdaterData">{
+  &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
+  &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
+}</component>
   <component name="KmpPackageLockUpdaterState">{
   &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
   &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
 }</component>
+  <component name="MavenImportPreferences">
+    <option name="importingSettings">
+      <MavenImportingSettings>
+        <option name="downloadAnnotationsAutomatically" value="true" />
+        <option name="downloadDocsAutomatically" value="true" />
+      </MavenImportingSettings>
+    </option>
+  </component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.009551877169469283" />
-      <entry key="MS500" value="0.39447342125403184" />
-      <entry key="S2" value="0.7978733333982574" />
-      <entry key="S5" value="1.0347106626484146" />
-      <entry key="S10" value="1.30603131355296" />
-      <entry key="S30" value="1.690335611891103" />
-      <entry key="S60" value="1.8323494185005638" />
-      <entry key="M2" value="1.913009681326905" />
-      <entry key="M5" value="2.034455326574953" />
-      <entry key="M10" value="2.7147942035111825" />
-      <entry key="M15" value="4.290911233748419" />
-      <entry key="M30" value="14.269283471810926" />
-      <entry key="H1" value="48.79809911455093" />
-      <entry key="H2" value="129.7771134324393" />
-      <entry key="H4" value="261.5482338398505" />
-      <entry key="D1" value="560.4474317332346" />
-      <entry key="W1" value="651.132461681122" />
+      <entry key="MS100" value="1.1207768030787362" />
+      <entry key="MS500" value="1.8411533718618607" />
+      <entry key="S2" value="2.9886697629580383" />
+      <entry key="S5" value="3.525070198992846" />
+      <entry key="S10" value="3.7487498800948753" />
+      <entry key="S30" value="3.9129663499465686" />
+      <entry key="S60" value="3.9561007103966577" />
+      <entry key="M2" value="4.009006089271409" />
+      <entry key="M5" value="6.166533070086555" />
+      <entry key="M10" value="14.119966881879257" />
+      <entry key="M15" value="21.48563719741422" />
+      <entry key="M30" value="35.95566292862142" />
+      <entry key="H1" value="57.08006361261729" />
+      <entry key="H2" value="113.30157985953548" />
+      <entry key="H4" value="235.0848798383112" />
+      <entry key="D1" value="592.0304119136954" />
+      <entry key="W1" value="715.4262668736146" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0" />
-      <entry key="S60" value="1.0000000000001414" />
-      <entry key="M2" value="1.0000003760931306" />
-      <entry key="M5" value="1.002725402571565" />
-      <entry key="M10" value="1.0685138655708273" />
-      <entry key="M15" value="1.2739055221223312" />
-      <entry key="M30" value="2.4956119501877687" />
-      <entry key="H1" value="5.252933794697681" />
-      <entry key="H2" value="11.25607515887794" />
-      <entry key="H4" value="23.59563954450853" />
-      <entry key="D1" value="58.26438046053686" />
-      <entry key="W1" value="69.81448321208485" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="9.981657950121447E-163" />
+      <entry key="S5" value="1.583746877725351E-65" />
+      <entry key="S10" value="3.9937924957665746E-33" />
+      <entry key="S30" value="1.9246210952634793E-11" />
+      <entry key="S60" value="6.537510164818531E-6" />
+      <entry key="M2" value="0.004245697808498731" />
+      <entry key="M5" value="0.22041620789797245" />
+      <entry key="M10" value="0.9781872402593678" />
+      <entry key="M15" value="1.8831130865695314" />
+      <entry key="M30" value="4.533262934690514" />
+      <entry key="H1" value="8.779989402232605" />
+      <entry key="H2" value="15.752318502126784" />
+      <entry key="H4" value="28.59741410444424" />
+      <entry key="D1" value="69.77178512993211" />
+      <entry key="W1" value="85.03847890047881" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.023061202632870568" />
-      <entry key="MS500" value="0.6718923879609989" />
-      <entry key="S2" value="1.5039958072094737" />
-      <entry key="S5" value="1.9029832817991403" />
-      <entry key="S10" value="2.2374126028156383" />
-      <entry key="S30" value="2.666777121258019" />
-      <entry key="S60" value="2.820477455863852" />
-      <entry key="M2" value="2.907050192456761" />
-      <entry key="M5" value="3.034766615421295" />
-      <entry key="M10" value="3.781626145189113" />
-      <entry key="M15" value="5.562516003177005" />
-      <entry key="M30" value="16.760180066601645" />
-      <entry key="H1" value="54.044460188955306" />
-      <entry key="H2" value="141.02455377321485" />
-      <entry key="H4" value="285.1339978204201" />
-      <entry key="D1" value="618.7076578387763" />
-      <entry key="W1" value="720.946234151167" />
+      <entry key="MS100" value="0.12688915243794183" />
+      <entry key="MS500" value="1.041844938349334" />
+      <entry key="S2" value="2.562545573682837" />
+      <entry key="S5" value="3.309401149551857" />
+      <entry key="S10" value="3.631130560912362" />
+      <entry key="S30" value="3.871321509923897" />
+      <entry key="S60" value="3.934961405111932" />
+      <entry key="M2" value="4.002413296105996" />
+      <entry key="M5" value="6.3765902117878515" />
+      <entry key="M10" value="15.079374195045983" />
+      <entry key="M15" value="23.346255163164468" />
+      <entry key="M30" value="40.46670166333075" />
+      <entry key="H1" value="65.84270578442043" />
+      <entry key="H2" value="129.0402758254973" />
+      <entry key="H4" value="263.6702969508749" />
+      <entry key="D1" value="661.7973143168795" />
+      <entry key="W1" value="800.4638953837749" />
     </decayedShown>
   </component>
   <component name="OptimizeOnSaveOptions">
@@ -234,7 +477,9 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
     "GitHub Workflow.GitHub Workflow: build.yml.executor": "Run",
+    "Gradle.Build minekot-toolchain.executor": "Run",
     "Gradle.minekot-toolchain [:libraries:adventure:check].executor": "Run",
     "Gradle.minekot-toolchain [:libraries:check].executor": "Run",
     "Gradle.minekot-toolchain [assemble].executor": "Run",
@@ -257,12 +502,15 @@
     "SHFMT.PATH": "/home/GuavaDealer/.local/share/JetBrains/IntelliJIdea2026.1/Shell Script/shfmt",
     "cidr.known.project.marker": "true",
     "code.cleanup.on.save": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.codeInspection.ui.actions.InspectionResultsExportActionProvider.location": "/mnt/PortableSSD/Documents/code/__Minecraft/MineKot/Repositories/minekot-toolchain",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "git-widget-placeholder": "master",
+    "io.kotzilla.koin.inspectionDefaultResetVersion": "1",
     "junie.onboarding.icon.badge.shown": "true",
     "kobweb-plugin-state": "DISABLED",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/mnt/PortableSSD/scripts/JetBrains Sans",
+    "last_opened_file_path": "/mnt/PortableSSD/Documents/code/__Minecraft/MineKot/Repositories/minekot-inspections",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
@@ -275,7 +523,7 @@
     "project.structure.side.proportion": "0.46642685",
     "rearrange.code.on.save": "true",
     "run.code.analysis.last.selected.profile": "pProject Default",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "settings.editor.selected.configurable": "reference.settings.project.maven.importing",
     "settings.editor.splitter.proportion": "0.30120483",
     "to.speed.mode.migration.done": "true"
   }
@@ -284,6 +532,13 @@
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />
       <recent name="$PROJECT_DIR$/plugin/toolchain/src/main/resources/project" />
+    </key>
+    <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="org.minekot.toolchain.lint.structure" />
+      <recent name="org.minekot.toolchain.lint.practices" />
+      <recent name="org.minekot.toolchain.lint.language" />
+      <recent name="org.minekot.toolchain.lint.formatting" />
+      <recent name="org.minekot.toolchain.lint.core" />
     </key>
   </component>
   <component name="RunManager" selected="Gradle.minekot-toolchain [check]">
@@ -412,21 +667,32 @@
       <GradleCoverageDisabled>false</GradleCoverageDisabled>
       <method v="2" />
     </configuration>
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="minekot-toolchain" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="minekot-toolchain" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Gradle.minekot-toolchain [check]" />
-        <item itemvalue="Gradle.minekot-toolchain [build]" />
+        <item itemvalue="Gradle.minekot-toolchain [publishAllPublicationsToMinekotRepository]" />
         <item itemvalue="Gradle.minekot-toolchain [mineKotSmokeTest]" />
         <item itemvalue="Gradle.minekot-toolchain [clean]" />
-        <item itemvalue="Gradle.minekot-toolchain [publishAllPublicationsToMinekotRepository]" />
+        <item itemvalue="Gradle.minekot-toolchain [check]" />
+        <item itemvalue="Gradle.minekot-toolchain [build]" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-63390994e64e-intellij.indexing.shared.core-IU-262.8665.337" />
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.8665.337" />
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-IU-263.8311.190" />
       </set>
     </attachedChunks>
   </component>
@@ -644,7 +910,9 @@
     <MESSAGE value="fogor to bump version&#10;&#10;Signed-off-by: GuavaDealer (Idan Nehama) &lt;GuavaDealer@gmail.com&gt;" />
     <MESSAGE value="refactor: remove `ParameterWrappingRule` and add semantic review tasks&#10;&#10;- Remove `ParameterWrappingRule` to avoid bloated declaration and call formatting.&#10;- Introduce `MineKotSemanticReviewTasks` for incremental style-guide enforcement.&#10;- Update `CHECKS.md` to reflect the removal and current enforcement status." />
     <MESSAGE value="feat: introduce CI/CD conventions and migrate Maven repository URLs&#10;&#10;- Add the `ciCd` feature block to the toolchain extension to manage release pipelines, artifact bundling, and changelog generation.&#10;- Introduce new CI/CD Gradle tasks (e.g., `writeMineKotCiMetadata`, `prepareMineKotRelease`, `assembleMineKotRelease`) to enforce typed release conventions.&#10;- Add a GitHub Actions `release.yml` workflow for automated, verified deployments on protected tags.&#10;- Update `build.yml` to use Ubuntu 24.04, refine Gradle caching logic, and support workflow dispatch.&#10;- Migrate the default MineKot repository URLs from `maven.minekot.org` to `maven2.minekot.org` across the toolchain and project settings.&#10;- Enhance snapshot version detection to include `-dev.` Qualifiers in addition to `-SNAPSHOT`.&#10;- Bump the project version to `1.2.0` and initialize `CHANGELOG.md`." />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: introduce CI/CD conventions and migrate Maven repository URLs&#10;&#10;- Add the `ciCd` feature block to the toolchain extension to manage release pipelines, artifact bundling, and changelog generation.&#10;- Introduce new CI/CD Gradle tasks (e.g., `writeMineKotCiMetadata`, `prepareMineKotRelease`, `assembleMineKotRelease`) to enforce typed release conventions.&#10;- Add a GitHub Actions `release.yml` workflow for automated, verified deployments on protected tags.&#10;- Update `build.yml` to use Ubuntu 24.04, refine Gradle caching logic, and support workflow dispatch.&#10;- Migrate the default MineKot repository URLs from `maven.minekot.org` to `maven2.minekot.org` across the toolchain and project settings.&#10;- Enhance snapshot version detection to include `-dev.` Qualifiers in addition to `-SNAPSHOT`.&#10;- Bump the project version to `1.2.0` and initialize `CHANGELOG.md`." />
+    <MESSAGE value="refactor: consolidate toolchain modules for v2.0.0&#10;&#10;- Merge the split library modules into four src modules: kotlin,&#10;  adventure, codegen, and testing. Their cross-module dependencies&#10;  now use type-safe project accessors.&#10;- Move the Gradle plugin from plugin/toolchain to src/plugin, with&#10;  its resources and test fixtures.&#10;- Remove the lint-rules module and its custom rules, including the&#10;  comment-formatting and coroutine-preference rules. The plugin now&#10;  depends on detekt-formatting directly.&#10;- Move the shared subproject setup out of the root build script into&#10;  a buildSrc convention plugin. Drop the dotenv, shadow, and detekt&#10;  plugin aliases and the hardcoded artifact ID map from the root build.&#10;- Stop forcing check and Test tasks to always rerun.&#10;- Generate a minekot-toolchain-versions.properties resource that&#10;  records the toolchain, Kotlin, Detekt, inspections, kotlinx, and&#10;  Adventure versions.&#10;- Remove the KSP plugin-under-test classpath setup from plugin tests.&#10;- Add a CleanFinalArtifactsTask to the plugin.&#10;- Make the all-features fixture enable each library feature explicitly.&#10;- Simplify the smoke sample by dropping its resolution-cache overrides&#10;  and its explicit adventure and testing opt-outs.&#10;- Update CHANGELOG.md and remove CHECKS.md." />
+    <MESSAGE value="refactor: consolidate toolchain modules for v2.0.0&#10;&#10;- Merge the split library modules into four src modules: kotlin,&#10;  adventure, codegen, and testing. Their cross-module dependencies&#10;  now use type-safe project accessors.&#10;- Move the Gradle plugin from plugin/toolchain to src/plugin, with&#10;  its resources and test fixtures.&#10;- Remove the lint-rules module and its custom rules, including the&#10;  comment-formatting and coroutine-preference rules. The plugin now&#10;  depends on detekt-formatting directly.&#10;- Move the shared subproject setup out of the root build script into&#10;  a buildSrc convention plugin. Drop the dotenv, shadow, and detekt&#10;  plugin aliases and the hardcoded artifact ID map from the root build.&#10;- Stop forcing check and Test tasks to always rerun.&#10;- Generate a minekot-toolchain-versions.properties resource that&#10;  records the toolchain, Kotlin, Detekt, inspections, kotlinx, and&#10;  Adventure versions.&#10;- Remove the KSP plugin-under-test classpath setup from plugin tests.&#10;- Add a CleanFinalArtifactsTask to the plugin.&#10;- Make the all-features fixture enable each library feature explicitly.&#10;- Simplify the smoke sample by dropping its resolution-cache overrides&#10;  and its explicit adventure and testing opt-outs." />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: consolidate toolchain modules for v2.0.0&#10;&#10;- Merge the split library modules into four src modules: kotlin,&#10;  adventure, codegen, and testing. Their cross-module dependencies&#10;  now use type-safe project accessors.&#10;- Move the Gradle plugin from plugin/toolchain to src/plugin, with&#10;  its resources and test fixtures.&#10;- Remove the lint-rules module and its custom rules, including the&#10;  comment-formatting and coroutine-preference rules. The plugin now&#10;  depends on detekt-formatting directly.&#10;- Move the shared subproject setup out of the root build script into&#10;  a buildSrc convention plugin. Drop the dotenv, shadow, and detekt&#10;  plugin aliases and the hardcoded artifact ID map from the root build.&#10;- Stop forcing check and Test tasks to always rerun.&#10;- Generate a minekot-toolchain-versions.properties resource that&#10;  records the toolchain, Kotlin, Detekt, inspections, kotlinx, and&#10;  Adventure versions.&#10;- Remove the KSP plugin-under-test classpath setup from plugin tests.&#10;- Add a CleanFinalArtifactsTask to the plugin.&#10;- Make the all-features fixture enable each library feature explicitly.&#10;- Simplify the smoke sample by dropping its resolution-cache overrides&#10;  and its explicit adventure and testing opt-outs." />
     <option name="OPTIMIZE_IMPORTS_BEFORE_PROJECT_COMMIT" value="true" />
     <option name="REFORMAT_BEFORE_PROJECT_COMMIT" value="true" />
     <option name="REARRANGE_BEFORE_PROJECT_COMMIT" value="true" />
@@ -652,5 +920,9 @@
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
     <select />
+  </component>
+  <component name="com.apollographql.ijplugin.settings.ProjectSettingsState">
+    <option name="lspPassPathToSuperGraphYaml" value="false" />
+    <option name="telemetryInstanceId" value="aea918d7-c431-42ed-9652-a6b0f844f617" />
   </component>
 </project>

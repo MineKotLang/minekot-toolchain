@@ -1,28 +1,25 @@
 [versions]
-kotlin = "2.4.20"
-kotlinx-io = "0.9.1"
-kotlinx-serialization = "1.11.0"
+kotlin = "2.5.0"
+kotlinx-io = "0.9.3"
+kotlinx-serialization = "1.13.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-atomicfu = "0.33.0"
-ksp = "2.3.12"
+ksp = "2.3.15"
 kotlinpoet = "2.4.0"
 adventure = "5.2.0"
 detekt = "2.0.0-alpha.6"
 junit = "6.1.3"
 junit-platform = "6.1.3"
-mockk = "1.14.11"
+mockk = "1.14.13"
 shadow = "9.6.1"
-dotenv = "1.1.3"
-commonmark = "0.30.0"
-minekot-inspections = "1.0.2"
+commonmark = "0.33.0"
+minekot-inspections = "1.0.3"
 
 [libraries]
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
-kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-kotlin-compiler-embeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin" }
 kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
@@ -41,11 +38,6 @@ adventure-json = { module = "net.kyori:adventure-text-serializer-json", version.
 adventure-legacy = { module = "net.kyori:adventure-text-serializer-legacy", version.ref = "adventure" }
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
 adventure-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
-detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
-detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
-detekt-test-utils = { module = "dev.detekt:detekt-test-utils", version.ref = "detekt" }
-detekt-test-junit = { module = "dev.detekt:detekt-test-junit", version.ref = "detekt" }
-detekt-psi-utils = { module = "dev.detekt:detekt-psi-utils", version.ref = "detekt" }
 detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 detekt-formatting = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
 shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
@@ -60,15 +52,6 @@ minekot-inspections-loader-runtime = { module = "org.minekot.inspections:minekot
 minekot-inspections-loader = { module = "org.minekot.inspections:minekot-inspections-loader", version.ref = "minekot-inspections" }
 
 [bundles]
-kotlin-core = [
-    "kotlin-stdlib",
-    "kotlin-reflect",
-    "kotlinx-atomicfu",
-    "kotlinx-coroutines-core",
-    "kotlinx-serialization-json",
-    "kotlinx-io-core",
-    "kotlinx-io-bytestring",
-]
 adventure = [
     "adventure-api",
     "adventure-ansi",
@@ -77,18 +60,7 @@ adventure = [
     "adventure-minimessage",
     "adventure-plain",
 ]
-testing = [
-    "junit-jupiter",
-    "kotlin-test",
-    "kotlin-test-junit5",
-    "mockk",
-    "kotlinx-coroutines-test",
-]
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-detekt = { id = "dev.detekt", version.ref = "detekt" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-dotenv = { id = "io.github.klahap.dotenv", version.ref = "dotenv" }

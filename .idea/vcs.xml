@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AgentCommitMessageProject"><![CDATA[{
+  "mode": "CUSTOM",
+  "instruction": "Generate a Git commit message for this large changelist.\n\nFirst, analyze all changes and group them into the main logical themes. Ignore insignificant details such as formatting-only changes, generated files, import reordering, and repetitive file-level changes.\n\nThen produce:\n\n1. A concise Conventional Commit subject:\n   <type>(<optional scope>): <summary>\n\n2. A commit description with 2–20 bullet points covering:\n   - The main functional changes\n   - Important architectural or behavioral changes\n   - Notable fixes, migrations, or configuration changes\n   - The reason or goal of the changes, when clear from the diff\n\nGuidelines:\n- Use one primary commit type: feat, fix, refactor, docs, test, chore, build, or perf.\n- Keep the subject under 72 characters.\n- Use the imperative mood.\n- Describe logical changes, not individual files.\n- Consolidate related changes into one bullet.\n- Do not list every modified class or file.\n- Do not invent context that is not evident from the changes.\n- Return only the generated commit message."
+}]]></component>
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
   </component>

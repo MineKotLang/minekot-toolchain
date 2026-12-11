@@ -1,6 +1,25 @@
-@file:Suppress("UnstableApiUsage")
+// -------===={ Project Configuration }====-------
 
 rootProject.name = "minekot-toolchain"
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+enableFeaturePreview("STABLE_CONFIGURATION_CACHE")
+enableFeaturePreview("GROOVY_COMPILATION_AVOIDANCE")
+enableFeaturePreview("NO_IMPLICIT_LOOKUP_IN_PARENT_PROJECTS")
+
+// -------===={ Subprojects }====-------
+
+include(":plugin")
+include(":kotlin")
+include(":testing")
+include(":adventure")
+include(":codegen")
+
+rootProject.children.forEach {
+    it.projectDir = file("src/${it.name}")
+}
+
+// -------===={ Plugin Management }====-------
 
 pluginManagement {
     repositories {
@@ -10,19 +29,13 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        mavenCentral()
-        mavenLocal()
-        maven("https://maven2.minekot.org/releases")
-        maven("https://maven2.minekot.org/snapshots")
-    }
-}
+// -------===={ Plugins }====-------
 
 plugins {
-    id("com.gradle.develocity") version "4.5.1"
+    id("com.gradle.develocity") version "4.6.2"
 }
+
+// -------===={ Plugin Configuration }====-------
 
 develocity {
     buildScan {
@@ -30,25 +43,4 @@ develocity {
         termsOfUseAgree = "yes"
         publishing.onlyIf { true }
     }
-}
-
-val projects = mapOf(
-    ":plugin:toolchain" to "minekot-toolchain-gradle-plugin",
-    ":plugin:lint-rules" to "minekot-toolchain-lint-rules",
-    ":libraries:kotlin:common" to "minekot-kt-common",
-    ":libraries:kotlin:reflection" to "minekot-kt-reflection",
-    ":libraries:kotlin:serialization" to "minekot-kt-serialization",
-    ":libraries:kotlin:io" to "minekot-kt-io",
-    ":libraries:kotlin:coroutines" to "minekot-kt-coroutines",
-    ":libraries:kotlin:atomic" to "minekot-kt-atomic",
-    ":libraries:kotlin:testing" to "minekot-kt-testing",
-    ":libraries:codegen:core" to "minekot-codegen-core",
-    ":libraries:codegen:ksp" to "minekot-ksp-helpers",
-    ":libraries:adventure:common" to "minekot-adv-common",
-    ":libraries:adventure:ansi" to "minekot-adv-ansi",
-    ":libraries:adventure:json" to "minekot-adv-json",
-    ":libraries:adventure:minimessage" to "minekot-adv-minimessage",
-).forEach { (project, name) ->
-    include(project)
-    project(project).name = name
 }

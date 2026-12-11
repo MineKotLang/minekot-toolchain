@@ -1,5 +1,8 @@
 # MineKot Detekt configuration
 # Enables MineKot codestyle rules and resolves overlaps with Detekt defaults.
+config:
+  validation: false
+
 minekot:
   ForbiddenTryCatch:
     active: true

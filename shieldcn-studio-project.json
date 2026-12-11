@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "blocks": [
+    {
+      "id": "hdr_toolchain_main",
+      "type": "header",
+      "alt": "header",
+      "state": {
+        "preset": "transparent",
+        "title": "MineKot Toolchain",
+        "subtitle": "Gradle convention plugin, Detekt host, and MineKot utility libraries.",
+        "logo": "false",
+        "logoColor": "",
+        "size": "banner",
+        "mode": "dark",
+        "theme": "",
+        "align": "center",
+        "font": "jetbrains-mono",
+        "border": true,
+        "watermark": false,
+        "image": "",
+        "overlay": "",
+        "brand": ""
+      }
+    },
+    {
+      "id": "badges_toolchain_core",
+      "type": "badges",
+      "align": "center",
+      "badges": [
+        {
+          "id": "badge_kotlin",
+          "alt": "Kotlin",
+          "state": {
+            "path": "/badge/KOTLIN-v2.5.0.svg",
+            "variant": "default",
+            "size": "sm",
+            "theme": "_none",
+            "mode": "dark",
+            "font": "jetbrains-mono",
+            "format": "svg",
+            "split": true,
+            "logo": "kotlin",
+            "logoColor": "ffffff",
+            "label": "",
+            "color": "7F52FF",
+            "labelColor": "",
+            "gradient": "",
+            "valueColor": "ffffff",
+            "labelTextColor": "ffffff",
+            "labelOpacity": "",
+            "brand": "",
+            "linkUrl": "https://kotlinlang.org/"
+          }
+        },
+        {
+          "id": "badge_gradle",
+          "alt": "Gradle",
+          "state": {
+            "path": "/badge/GRADLE-v9.9.4.svg",
+            "variant": "default",
+            "size": "sm",
+            "theme": "_none",
+            "mode": "dark",
+            "font": "jetbrains-mono",
+            "format": "svg",
+            "split": true,
+            "logo": "gradle",
+            "logoColor": "ffffff",
+            "label": "",
+            "color": "38b3c2",
+            "labelColor": "",
+            "gradient": "",
+            "valueColor": "ffffff",
+            "labelTextColor": "ffffff",
+            "labelOpacity": "",
+            "brand": "",
+            "linkUrl": "https://gradle.org/"
+          }
+        },
+        {
+          "id": "badge_jdk",
+          "alt": "JDK",
+          "state": {
+            "path": "/badge/JDK-v21.svg",
+            "variant": "default",
+            "size": "sm",
+            "theme": "_none",
+            "mode": "dark",
+            "font": "jetbrains-mono",
+            "format": "svg",
+            "split": true,
+            "logo": "eclipseadoptium",
+            "logoColor": "",
+            "label": "",
+            "color": "dd891d",
+            "labelColor": "",
+            "gradient": "",
+            "valueColor": "ffffff",
+            "labelTextColor": "ffffff",
+            "labelOpacity": "",
+            "brand": "",
+            "linkUrl": "https://adoptium.net/temurin/releases/"
+          }
+        },
+        {
+          "id": "badge_detekt",
+          "alt": "Detekt",
+          "state": {
+            "path": "/badge/DETEKT-v2.0.0--alpha.6.svg",
+            "variant": "default",
+            "size": "sm",
+            "theme": "_none",
+            "mode": "dark",
+            "font": "jetbrains-mono",
+            "format": "svg",
+            "split": true,
+            "logo": "ri:TbBrandKotlin",
+            "logoColor": "",
+            "label": "",
+            "color": "f2f2f2",
+            "labelColor": "",
+            "gradient": "",
+            "valueColor": "f2f2f2",
+            "labelTextColor": "18181b",
+            "labelOpacity": "",
+            "brand": "",
+            "linkUrl": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "badges_toolchain_license",
+      "type": "badges",
+      "align": "center",
+      "badges": [
+        {
+          "id": "badge_license",
+          "alt": "License",
+          "state": {
+            "path": "/badge/LICENSE-Apache%20v2.svg",
+            "variant": "default",
+            "size": "xs",
+            "theme": "_none",
+            "mode": "dark",
+            "font": "jetbrains-mono",
+            "format": "svg",
+            "split": true,
+            "logo": "ri:FaBalanceScale",
+            "logoColor": "",
+            "label": "",
+            "color": "007EC6",
+            "labelColor": "",
+            "gradient": "",
+            "valueColor": "ffffff",
+            "labelTextColor": "ffffff",
+            "labelOpacity": "",
+            "brand": "",
+            "linkUrl": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "md_toolchain_overview",
+      "type": "markdown",
+      "content": "### Overview\n\n`minekot-toolchain` is MineKot's Gradle convention plugin, `minekot-inspections` Detekt host, and core utility library suite.\n\nBy default, `org.minekot.toolchain` configures Java/Kotlin JVM conventions, MineKot repositories, `minekot-kotlin`, `minekot-testing`, and Detekt linting. Heavy features (`serialization`, `io`, `coroutines`, `atomic`, `reflection`, `adventure`, `codegen`, `publishing`, `shadow`, `ciCd`) are opt-in.\n\n#### Libraries\n\n- **`minekot-kotlin`:** Typed cancellation-safe `Result` catching (`runCatchingTyped`, `runCatchingOf`, `runCatchingCancellable`), `Result` combinators, UUID/enum parsing, validation, `retry`, `mapParallel`, `ManagedScope`, `OnceGate`/`CloseGate`/`AtomicState`, safe `Path` helpers (`writeTextAtomic`, `resolveSafe`, `copyDirectoryMissingOnly`), reflection helpers, JSON config/migrations, and `@JsonDsl` (`buildJson`, `buildJsonArray`, `AbstractJsonDocument`).\n- **`minekot-testing`:** `Result` assertions and temporary project/Gradle fixtures (`useTestProject`, `createGradleProject`).\n- **`minekot-adventure`:** Component layout (`joinLines`, `joinWords`, `keyValueComponent`, `toBulletComponent`), MiniMessage parsing/placeholders/tag validation, Adventure JSON, and ANSI helpers.\n- **`minekot-codegen`:** KotlinPoet render models, expression/statement trees, and KSP symbol/annotation/file helpers."
+    },
+    {
+      "id": "md_toolchain_divider_1",
+      "type": "markdown",
+      "content": "---"
+    },
+    {
+      "id": "md_toolchain_quickstart",
+      "type": "markdown",
+      "content": "### Quick Start (Gradle Kotlin DSL)\n\n```kotlin\nplugins {\n    id(\"org.minekot.toolchain\") version \"x.y.z\"\n}\n\nminekotToolchain {\n    toolchainVersion = \"x.y.z\"\n    serialization {\n        enabled.set(true)\n    }\n    adventure {\n        enabled.set(true)\n    }\n}\n```\n\nDSL values can also be supplied as Gradle project properties. Build script values override property conventions:\n\n```properties\nminekotToolchain.toolchainVersion=x.y.z\nminekotToolchain.dependencyGroup=org.minekot\nminekotToolchain.build.javaVersion=21\nminekotToolchain.serialization.enabled=true\nminekotToolchain.repositories.releasesUrl=https://maven2.minekot.org/releases\nminekotToolchain.repositories.snapshotsUrl=https://maven2.minekot.org/snapshots\n```"
+    },
+    {
+      "id": "md_toolchain_divider_2",
+      "type": "markdown",
+      "content": "---"
+    },
+    {
+      "id": "md_toolchain_tasks",
+      "type": "markdown",
+      "content": "### Tasks & Properties\n\n```shell\n./gradlew mineKotInit\n./gradlew mineKotFormat\n./gradlew check\n./gradlew mineKotSmokeTest\n```\n\n- **`mineKotInit`:** Writes missing project files and codestyle files into the project root.\n- **`mineKotFormat`:** Runs Detekt with `autoCorrect = true` across project sources.\n- **`check`:** Runs compilation, unit tests, `detektMain`/`detektTest`, and `verifyMineKotCodestyle`.\n- **`mineKotSmokeTest`:** Aggregates `check` and `verifyMineKotCodestyle`."
+    },
+    {
+      "id": "md_toolchain_divider_3",
+      "type": "markdown",
+      "content": "---"
+    },
+    {
+      "id": "md_toolchain_cicd",
+      "type": "markdown",
+      "content": "### CI/CD & Dynamic Rules\n\nRoot projects can opt into typed CI/CD tasks (`minekotToolchain.ciCd.enabled = true`):\n\n```kotlin\nminekotToolchain {\n    ciCd {\n        enabled.set(true)\n        supportedVersions.set(listOf(\"1.21.8\", \"1.21.9\"))\n        publicationProjects.set(listOf(\":api\", \":core\"))\n        expectedArtifacts.set(listOf(\"paper.jar\", \"velocity.jar\"))\n        requiredEvidenceItems.set(listOf(\"fabric-1.21.8\", \"neoforge-1.21.8\"))\n    }\n}\n```\n\nToolchain is also the Gradle/Detekt host for `minekot-inspections`. It embeds tested generation `1.0.5` with manifest SHA-256 `8fcd59e187879079139e165a732978b3a92202a611c7d811e15a454f3cd33d80` (opt-in via `lint.rules.enabled = true`). Use `lint.rules.lock(version, manifestSha256)` to pin another generation atomically."
+    },
+    {
+      "id": "md_toolchain_divider_4",
+      "type": "markdown",
+      "content": "---"
+    },
+    {
+      "id": "md_toolchain_license",
+      "type": "markdown",
+      "content": "### License\n\nApache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE)."
+    }
+  ],
+  "themeAware": false
+}

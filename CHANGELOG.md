@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 - 2026-12-11
+
+### Breaking / Architecture
+
+- Consolidate the 13 utility library modules into 4 (`minekot-kotlin`, `minekot-testing`, `minekot-adventure`, `minekot-codegen`), remove 1-line stdlib/Adventure/`atomicfu` wrappers, drop `MineKot` function-name prefixes, and enforce typed, cancellation-safe `Result` catching (`runCatchingTyped`, `runCatchingOf`, `runCatchingCancellable`).
+- Add `@JsonDsl` (`buildJson`, `buildJsonArray`, `AbstractJsonDocument`) with `kotlinx.serialization` support in `minekot-kotlin`.
+- Simplify `org.minekot.toolchain` by removing `plugin/lint-rules`, `mineKotAssist*`, and the staged `K2JVMCompiler` + KSP pipeline (`mineKotFormat` now runs Detekt `autoCorrect` directly); flip heavy features to opt-in (`false` by default) and generate default versions from `libs.versions.toml`.
+- Remove `gradle.properties` caching/parallel/configure-on-demand enforcement from `verifyMineKotCodestyle`.
+- Organize subprojects under `src/` (`:plugin`, `:kotlin`, `:testing`, `:adventure`, `:codegen`) with type-safe project accessors while preserving published Maven coordinates.
+
+### Dependency updates
+
+- Update the verified build baseline to Gradle 9.9.4, Kotlin 2.5.0, Detekt 2.0.0-alpha.6, KSP 2.3.15, KotlinPoet 2.4.0, kotlinx.serialization 1.13.0, kotlinx.io 0.9.3, JUnit 6.1.3, CommonMark 0.33.0, Develocity 4.6.1, and `minekot-inspections` 1.0.3.
+
 ## 1.3.6 - 2026-09-12
 
 ### Dependency updates
@@ -19,7 +33,7 @@
 
 - Exclude direct named numeric call arguments from `MagicNumber` while retaining positional and nested-expression findings.
 - Apply build-script plugin ordering only to `build.gradle.kts`, preserving valid `settings.gradle.kts` plugin-management layout.
-- Enable safe Detekt auto-correction by default and correct comment spacing and alignment without failing the corrected run.
+- Enable safe Detekt autocorrection by default and correct comment spacing and alignment without failing the corrected run.
 
 ### Tests
 
