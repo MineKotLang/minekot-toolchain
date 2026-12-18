@@ -66,6 +66,6 @@ jobs:
           --no-configuration-cache --no-build-cache
 
       - name: Analyze
-        uses: github/codeql-action/analyze@b96794f015dfd88f77b49b1c93e0fa7110f94c63
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: /language:${{ matrix.language }}
