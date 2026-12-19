@@ -104,7 +104,17 @@ internal object MineKotToolchainConventions {
             true,
         )
 
-        extension.reflection.enabled.gradlePropertyConvention(project, "minekotToolchain.reflection.enabled", false)
+        extension.common.configurationName.gradlePropertyConvention(
+            project,
+            "minekotToolchain.common.configuration",
+            "implementation",
+        )
+        extension.reflection.configureDependencyConventions(
+            project,
+            "reflection",
+            false,
+            "implementation",
+        )
         extension.serialization.configureVersionedConventions(
             project,
             "serialization",
@@ -129,8 +139,18 @@ internal object MineKotToolchainConventions {
             false,
             MineKotToolchainVersions.kotlinxAtomicfu,
         )
-        extension.codegen.enabled.gradlePropertyConvention(project, "minekotToolchain.codegen.enabled", false)
-        extension.testing.enabled.gradlePropertyConvention(project, "minekotToolchain.testing.enabled", true)
+        extension.codegen.configureDependencyConventions(
+            project,
+            "codegen",
+            false,
+            "implementation",
+        )
+        extension.testing.configureDependencyConventions(
+            project,
+            "testing",
+            true,
+            "testImplementation",
+        )
         extension.adventure.configureVersionedConventions(
             project,
             "adventure",
@@ -325,53 +345,55 @@ internal object MineKotToolchainConventions {
         val toolchainVersion = extension.toolchainVersion.get()
 
         project.dependencies.add(
-            "implementation",
+            extension.common.configurationName.get(),
             minekotDependency(dependencyGroup, "minekot-kotlin", toolchainVersion),
         )
 
         if (extension.serialization.enabled.get()) {
             project.pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
             project.dependencies.add(
-                "implementation",
+                extension.serialization.configurationName.get(),
                 "org.jetbrains.kotlinx:kotlinx-serialization-json:${extension.serialization.libraryVersion.get()}",
             )
         }
         if (extension.io.enabled.get()) {
+            val ioConfiguration = extension.io.configurationName.get()
             val ioVersion = extension.io.libraryVersion.get()
-            project.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-io-core-jvm:${ioVersion}")
-            project.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:${ioVersion}")
+            project.dependencies.add(ioConfiguration, "org.jetbrains.kotlinx:kotlinx-io-core-jvm:${ioVersion}")
+            project.dependencies.add(ioConfiguration, "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:${ioVersion}")
         }
         if (extension.coroutines.enabled.get()) {
             project.dependencies.add(
-                "implementation",
+                extension.coroutines.configurationName.get(),
                 "org.jetbrains.kotlinx:kotlinx-coroutines-core:${extension.coroutines.libraryVersion.get()}",
             )
         }
         if (extension.atomic.enabled.get()) {
             project.dependencies.add(
-                "implementation",
+                extension.atomic.configurationName.get(),
                 "org.jetbrains.kotlinx:atomicfu-jvm:${extension.atomic.libraryVersion.get()}",
             )
         }
         if (extension.codegen.enabled.get()) {
             project.dependencies.add(
-                "implementation",
+                extension.codegen.configurationName.get(),
                 minekotDependency(dependencyGroup, "minekot-codegen", toolchainVersion),
             )
         }
         if (extension.adventure.enabled.get()) {
+            val adventureConfiguration = extension.adventure.configurationName.get()
             val adventureVersion = extension.adventure.libraryVersion.get()
             adventureModules.forEach { moduleName ->
-                project.dependencies.add("implementation", "net.kyori:${moduleName}:${adventureVersion}")
+                project.dependencies.add(adventureConfiguration, "net.kyori:${moduleName}:${adventureVersion}")
             }
             project.dependencies.add(
-                "implementation",
+                adventureConfiguration,
                 minekotDependency(dependencyGroup, "minekot-adventure", toolchainVersion),
             )
         }
         if (extension.testing.enabled.get()) {
             project.dependencies.add(
-                "testImplementation",
+                extension.testing.configurationName.get(),
                 minekotDependency(dependencyGroup, "minekot-testing", toolchainVersion),
             )
         }
@@ -388,13 +410,27 @@ internal object MineKotToolchainConventions {
 
     private fun String.isMineKotSnapshotVersion(): Boolean = endsWith("SNAPSHOT") || "-dev." in this
 
+    private fun DependencyFeatureBlock.configureDependencyConventions(
+        project: Project,
+        featureName: String,
+        enabled: Boolean,
+        defaultConfiguration: String,
+    ) {
+        this.enabled.gradlePropertyConvention(project, "minekotToolchain.${featureName}.enabled", enabled)
+        this.configurationName.gradlePropertyConvention(
+            project,
+            "minekotToolchain.${featureName}.configuration",
+            defaultConfiguration,
+        )
+    }
+
     private fun VersionedFeatureBlock.configureVersionedConventions(
         project: Project,
         featureName: String,
         enabled: Boolean,
         version: String,
     ) {
-        this.enabled.gradlePropertyConvention(project, "minekotToolchain.${featureName}.enabled", enabled)
+        configureDependencyConventions(project, featureName, enabled, "implementation")
         this.libraryVersion.gradlePropertyConvention(project, "minekotToolchain.${featureName}.libraryVersion", version)
     }
 
@@ -405,13 +441,6 @@ internal object MineKotToolchainConventions {
     private fun Property<Boolean>.gradlePropertyConvention(project: Project, name: String, defaultValue: Boolean) {
         convention(
             project.providers.gradleProperty(name).map { value -> value.toMineKotBooleanProperty(name) }
-                .orElse(defaultValue),
-        )
-    }
-
-    private fun Property<Int>.gradlePropertyConvention(project: Project, name: String, defaultValue: Int) {
-        convention(
-            project.providers.gradleProperty(name).map { value -> value.toMineKotIntProperty(name) }
                 .orElse(defaultValue),
         )
     }

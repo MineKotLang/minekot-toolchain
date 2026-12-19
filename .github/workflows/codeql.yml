@@ -37,24 +37,24 @@ jobs:
           - language: java-kotlin
             build-mode: manual
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+      - uses: actions/setup-java@v6.3.0
         if: matrix.language == 'java-kotlin'
         with:
           distribution: temurin
           java-version: "25"
 
-      - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
+      - uses: gradle/actions/setup-gradle@v6.5.0
         if: matrix.language == 'java-kotlin'
 
-      # CodeQL 2.26.1 rejects Kotlin 2.4.10. Remove after its next bundle supports 2.4.10.
+      # CodeQL 2.27.7 does not yet support Kotlin 2.5.0. Remove after CodeQL supports 2.5.0.
       - name: Select CodeQL-supported Kotlin
         if: matrix.language == 'java-kotlin'
         run: sed -i "s/^kotlin = .*/kotlin = \"2.4.0\"/" gradle/libs.versions.toml
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@b96794f015dfd88f77b49b1c93e0fa7110f94c63
+        uses: github/codeql-action/init@v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -62,10 +62,10 @@ jobs:
       - name: Build Java and Kotlin
         if: matrix.build-mode == 'manual'
         run: >-
-          ./gradlew assemble --warning-mode=fail --no-scan --no-daemon
+          ./gradlew assemble -Pminekot.codeql.kotlin24=true --warning-mode=fail --no-scan --no-daemon
           --no-configuration-cache --no-build-cache
 
       - name: Analyze
-        uses: github/codeql-action/analyze@b96794f015dfd88f77b49b1c93e0fa7110f94c63
+        uses: github/codeql-action/analyze@v4.39.7
         with:
           category: /language:${{ matrix.language }}

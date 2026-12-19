@@ -1,6 +1,8 @@
 package org.minekot.toolchain
 
 import org.gradle.api.Action
+import org.gradle.api.NamedDomainObjectProvider
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
@@ -11,6 +13,7 @@ import javax.inject.Inject
 /**
  * MineKot toolchain Gradle extension.
  */
+@Suppress("unused")
 abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFactory) {
     /**
      * Maven group used for MineKot toolchain dependencies.
@@ -25,7 +28,7 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
     /**
      * Core MineKot Kotlin utilities. Always enabled.
      */
-    val common: RequiredFeatureBlock = objects.newInstance(RequiredFeatureBlock::class.java)
+    val common: RequiredFeatureBlock = objects.requiredFeatureBlock()
 
     /**
      * Java and Kotlin build conventions.
@@ -50,7 +53,7 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
     /**
      * Kotlin reflection utilities (opt-in).
      */
-    val reflection: FeatureBlock = objects.featureBlock(false)
+    val reflection: DependencyFeatureBlock = objects.dependencyFeatureBlock(false)
 
     /**
      * Kotlinx serialization utilities (opt-in).
@@ -79,12 +82,13 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
     /**
      * Code generation and KSP helpers (opt-in).
      */
-    val codegen: FeatureBlock = objects.featureBlock(false)
+    val codegen: DependencyFeatureBlock = objects.dependencyFeatureBlock(false)
 
     /**
      * Test dependencies and helpers.
      */
-    val testing: FeatureBlock = objects.featureBlock(true)
+    val testing: DependencyFeatureBlock =
+        objects.dependencyFeatureBlock(true, "testImplementation")
 
     /**
      * Adventure and MiniMessage dependencies (opt-in).
@@ -121,7 +125,7 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
     fun ciCd(action: Action<in CiCdFeatureBlock>) = action.execute(ciCd)
 
     /** Configures reflection utilities. */
-    fun reflection(action: Action<in FeatureBlock>) = action.execute(reflection)
+    fun reflection(action: Action<in DependencyFeatureBlock>) = action.execute(reflection)
 
     /** Configures serialization utilities. */
     fun serialization(action: Action<in VersionedFeatureBlock>) = action.execute(serialization)
@@ -136,10 +140,10 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
     fun atomic(action: Action<in VersionedFeatureBlock>) = action.execute(atomic)
 
     /** Configures code generation and KSP helpers. */
-    fun codegen(action: Action<in FeatureBlock>) = action.execute(codegen)
+    fun codegen(action: Action<in DependencyFeatureBlock>) = action.execute(codegen)
 
     /** Configures testing utilities. */
-    fun testing(action: Action<in FeatureBlock>) = action.execute(testing)
+    fun testing(action: Action<in DependencyFeatureBlock>) = action.execute(testing)
 
     /** Configures Adventure utilities. */
     fun adventure(action: Action<in VersionedFeatureBlock>) = action.execute(adventure)
@@ -149,9 +153,22 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
 }
 
 /**
- * Non-disableable extension block.
+ * Non-disableable extension block for a required dependency feature.
  */
-abstract class RequiredFeatureBlock
+@Suppress("unused")
+abstract class RequiredFeatureBlock @Inject constructor(objects: ObjectFactory) {
+    internal val configurationName: Property<String> = objects.property(String::class.java)
+
+    /** Sets the Gradle dependency configuration used for this feature. */
+    fun configuration(configuration: Configuration) {
+        configurationName.set(configuration.name)
+    }
+
+    /** Sets the Gradle dependency configuration used for this feature. */
+    fun configuration(configuration: NamedDomainObjectProvider<Configuration>) {
+        configurationName.set(configuration.map { it.name })
+    }
+}
 
 /**
  * Java and Kotlin build convention options.
@@ -274,9 +291,27 @@ abstract class FeatureBlock @Inject constructor(objects: ObjectFactory) {
 }
 
 /**
- * Toggleable extension block with the upstream library version.
+ * Toggleable extension block for a dependency-backed feature.
  */
-abstract class VersionedFeatureBlock @Inject constructor(objects: ObjectFactory) : FeatureBlock(objects) {
+@Suppress("unused")
+abstract class DependencyFeatureBlock @Inject constructor(objects: ObjectFactory) : FeatureBlock(objects) {
+    internal val configurationName: Property<String> = objects.property(String::class.java)
+
+    /** Sets the Gradle dependency configuration used for this feature. */
+    fun configuration(configuration: Configuration) {
+        configurationName.set(configuration.name)
+    }
+
+    /** Sets the Gradle dependency configuration used for this feature. */
+    fun configuration(configuration: NamedDomainObjectProvider<Configuration>) {
+        configurationName.set(configuration.map { it.name })
+    }
+}
+
+/**
+ * Toggleable extension block with the upstream library version and dependency configuration.
+ */
+abstract class VersionedFeatureBlock @Inject constructor(objects: ObjectFactory) : DependencyFeatureBlock(objects) {
     /** Upstream dependency version used by this feature. */
     val libraryVersion: Property<String> = objects.property(String::class.java)
 }
@@ -302,6 +337,7 @@ abstract class LintFeatureBlock @Inject constructor(objects: ObjectFactory) : Fe
 }
 
 /** Atomic version and signed-manifest lock for dynamic MineKot rules. */
+@Suppress("unused")
 abstract class RulesLockBlock @Inject constructor(objects: ObjectFactory) {
     /** Whether `minekot-inspections` dynamic rules resolution is enabled. */
     val enabled: Property<Boolean> = objects.property(Boolean::class.java).convention(false)
@@ -330,9 +366,18 @@ abstract class RulesLockBlock @Inject constructor(objects: ObjectFactory) {
     }
 }
 
-private fun ObjectFactory.featureBlock(enabled: Boolean): FeatureBlock =
-    newInstance(FeatureBlock::class.java).apply {
+private fun ObjectFactory.requiredFeatureBlock(): RequiredFeatureBlock =
+    newInstance(RequiredFeatureBlock::class.java).apply {
+        configurationName.convention("implementation")
+    }
+
+private fun ObjectFactory.dependencyFeatureBlock(
+    enabled: Boolean,
+    defaultConfiguration: String = "implementation",
+): DependencyFeatureBlock =
+    newInstance(DependencyFeatureBlock::class.java).apply {
         this.enabled.convention(enabled)
+        configurationName.convention(defaultConfiguration)
     }
 
 private fun ObjectFactory.buildFeatureBlock(): BuildFeatureBlock =
@@ -384,6 +429,7 @@ private fun ObjectFactory.ciCdFeatureBlock(enabled: Boolean): CiCdFeatureBlock =
 private fun ObjectFactory.versionedFeatureBlock(enabled: Boolean, version: String): VersionedFeatureBlock =
     newInstance(VersionedFeatureBlock::class.java).apply {
         this.enabled.convention(enabled)
+        this.configurationName.convention("implementation")
         libraryVersion.convention(version)
     }
 

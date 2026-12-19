@@ -1,19 +1,15 @@
 package org.minekot.toolchain
 
-import kotlinx.serialization.json.Json
-import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.minekot.inspections.loader.RulesVerificationReceipt
 import org.minekot.inspections.loader.runtime.ContentAddressedRulesCache
-import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
-import java.util.*
 
 class MineKotToolchainPluginTest {
     @Test
@@ -463,7 +459,7 @@ class MineKotToolchainPluginTest {
 
         val detektConfig = projectDirectory.resolve("config/detekt/minekot.yml").toFile().readText()
         // MineKot YAML style uses two spaces for each mapping level.
-        val configuredMineKotRules = Regex("^  ([A-Z][A-Za-z]+):$", RegexOption.MULTILINE)
+        val configuredMineKotRules = Regex("^ {2}([A-Z][A-Za-z]+):$", RegexOption.MULTILINE)
             .findAll(detektConfig.substringBefore("\nstyle:"))
             .map { match -> match.groupValues[1] }
             .toSet()
@@ -541,7 +537,7 @@ class MineKotToolchainPluginTest {
         assertTrue(sharedPolicy.startsWith("# MineKot shared inspection baseline\nschema-version: 1\n"))
         assertEquals(
             EXPECTED_DYNAMIC_RULE_COUNT,
-            Regex("^  minekot\\.", RegexOption.MULTILINE).findAll(sharedPolicy).count(),
+            Regex("^ {2}minekot\\.", RegexOption.MULTILINE).findAll(sharedPolicy).count(),
         )
         assertTrue(
             sharedPolicy.contains(
@@ -650,6 +646,9 @@ class MineKotToolchainPluginTest {
         val agentMetadata = projectDirectory.resolve(".agents/notes.md")
         Files.createDirectories(agentMetadata.parent)
         agentMetadata.toFile().writeText("# AGENT METADATA\nWrapped\nparagraph.\n")
+        val intellijSandbox = projectDirectory.resolve(".intellijPlatform/sandbox/README.md")
+        Files.createDirectories(intellijSandbox.parent)
+        intellijSandbox.toFile().writeText("Sandbox\nwithout formatting\n")
 
         val result = runGradle(projectDirectory, "verifyMineKotCodestyle")
 
@@ -809,6 +808,65 @@ class MineKotToolchainPluginTest {
         assertTrue(bundle.resolve("manifest.json").toFile().readText().contains("velocity.jar"))
     }
 
+    @Test
+    fun `dependency blocks default to implementation and support typesafe Configuration overrides`() {
+        val projectDirectory = createProject()
+        projectDirectory.resolve("build.gradle.kts").toFile().writeText(
+            """
+            plugins {
+                `java-library`
+                id("org.minekot.toolchain")
+            }
+
+            val customConfig by configurations.creating
+
+            minekotToolchain {
+                common {
+                    configuration(configurations.api)
+                }
+                coroutines {
+                    enabled = true
+                }
+                adventure {
+                    enabled = true
+                    configuration(configurations.compileOnly)
+                }
+                codegen {
+                    enabled = true
+                    configuration(customConfig)
+                }
+                testing {
+                    configuration(configurations.testRuntimeOnly)
+                }
+            }
+
+            tasks.register("printDependencyConfigurations") {
+                val apiDeps = configurations.getByName("api").dependencies.map { it.name }
+                val implDeps = configurations.getByName("implementation").dependencies.map { it.name }
+                val compileOnlyDeps = configurations.getByName("compileOnly").dependencies.map { it.name }
+                val customDeps = configurations.getByName("customConfig").dependencies.map { it.name }
+                val testRuntimeDeps = configurations.getByName("testRuntimeOnly").dependencies.map { it.name }
+                doLast {
+                    println("API=" + apiDeps.joinToString(","))
+                    println("IMPL=" + implDeps.joinToString(","))
+                    println("COMPILE_ONLY=" + compileOnlyDeps.joinToString(","))
+                    println("CUSTOM=" + customDeps.joinToString(","))
+                    println("TEST_RUNTIME=" + testRuntimeDeps.joinToString(","))
+                }
+            }
+            """.trimIndent(),
+        )
+
+        val result = runGradle(projectDirectory, "printDependencyConfigurations")
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":printDependencyConfigurations")?.outcome)
+        assertTrue(result.output.contains("API=minekot-kotlin"))
+        assertTrue(result.output.contains("IMPL=kotlinx-coroutines-core"))
+        assertTrue(result.output.contains("COMPILE_ONLY=") && result.output.contains("minekot-adventure"))
+        assertTrue(result.output.contains("CUSTOM=minekot-codegen"))
+        assertTrue(result.output.contains("TEST_RUNTIME=minekot-testing"))
+    }
+
     private fun createProject(repositoriesMode: String = "FAIL_ON_PROJECT_REPOS"): Path {
         val projectDirectory = Files.createTempDirectory("minekot-toolchain-test")
         writeSettingsFile(projectDirectory, repositoriesMode)
@@ -892,25 +950,6 @@ class MineKotToolchainPluginTest {
             .withArguments(*arguments, "--stacktrace", "--no-build-cache")
             .build()
 
-    private fun runGradleWithoutKsp(projectDirectory: Path, vararg arguments: String): BuildResult {
-        val metadataFile = listOf(
-            Path.of("build/pluginUnderTestMetadata/plugin-under-test-metadata.properties"),
-            Path.of("plugin/toolchain/build/pluginUnderTestMetadata/plugin-under-test-metadata.properties"),
-        ).first { candidate -> candidate.toFile().isFile }
-        val metadata = Properties().apply {
-            metadataFile.toFile().inputStream().use(::load)
-        }
-        val pluginClasspath = metadata.getProperty("implementation-classpath")
-            .split(File.pathSeparator)
-            .map(::File)
-            .filterNot { file -> "symbol-processing" in file.name || "ksp" in file.name.lowercase() }
-        return GradleRunner.create()
-            .withProjectDir(projectDirectory.toFile())
-            .withPluginClasspath(pluginClasspath)
-            .withArguments(*arguments, "--stacktrace", "--no-build-cache")
-            .build()
-    }
-
     private fun runGradleAndFail(projectDirectory: Path, vararg arguments: String) =
         GradleRunner.create()
             .withProjectDir(projectDirectory.toFile())
@@ -930,10 +969,6 @@ class MineKotToolchainPluginTest {
         const val EXPECTED_DYNAMIC_RULE_COUNT = 19
         const val RULES_VERSION = "1.0.7"
         const val SHA_LENGTH = 64
-        val assistJson: Json = Json {
-            prettyPrint = true
-            prettyPrintIndent = "  "
-        }
     }
 }
 

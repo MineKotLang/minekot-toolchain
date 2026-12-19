@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1 - 2026-12-16
+
+### Features
+
+- Add typesafe `configuration(configurations.compileOnly)` / `configuration(customConfig)` overrides (supporting `Configuration` and `NamedDomainObjectProvider<Configuration>`, defaulting to `implementation` / `testImplementation`) on `common`, `reflection`, `serialization`, `io`, `coroutines`, `atomic`, `codegen`, `testing`, and `adventure` toolchain blocks.
+
+### Fixes
+
+- Ignore `.intellijPlatform` directories in `verifyMineKotCodestyle` so IntelliJ Platform sandbox artifacts do not trigger repository codestyle failures.
+
 ## 2.0.0 - 2026-12-11
 
 ### Breaking / Architecture

@@ -2,18 +2,11 @@ plugins {
     id("org.minekot.toolchain")
 }
 
-val projectJavaVersion = 21
-
-description = "MineKot Java ${projectJavaVersion} smoke"
+description = "MineKot Java 21 smoke"
 
 minekotToolchain {
-    build {
-        javaVersion = projectJavaVersion
-    }
     lint {
-        enabled = true
         autoCorrect = false
-        buildUponDefaultConfig = false
         configFile.set(layout.projectDirectory.file("config/detekt/minekot.yml"))
     }
 }

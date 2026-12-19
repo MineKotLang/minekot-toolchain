@@ -82,7 +82,7 @@ abstract class VerifyMineKotCodestyleTask : DefaultTask() {
         private const val MARKDOWN_EXTENSION: String = "md"
         private val sourceExtensions: Set<String> = setOf("kt", "kts", MARKDOWN_EXTENSION)
         private val ignoredDirectories: Set<String> =
-            setOf(".agents", ".codex", ".git", ".gradle", ".idea", "build", "out")
+            setOf(".agents", ".codex", ".git", ".gradle", ".idea", ".intellijPlatform", "build", "out")
         private val forbiddenGroovyExtensions: Set<String> = setOf("gradle", "groovy")
     }
 }

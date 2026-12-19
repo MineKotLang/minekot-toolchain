@@ -31,4 +31,10 @@ subprojects {
         dependencies.add("testImplementation", rootProject.libs.junit.jupiter)
         dependencies.add("testRuntimeOnly", rootProject.libs.junit.platform.launcher)
     }
+
+    if (providers.gradleProperty("minekot.codeql.kotlin24").orNull == "true") {
+        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+            compilerOptions.freeCompilerArgs.add("-Xname-based-destructuring=only-syntax")
+        }
+    }
 }
