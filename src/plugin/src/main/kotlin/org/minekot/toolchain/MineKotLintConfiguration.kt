@@ -4,6 +4,8 @@ import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.Project
+import org.minekot.toolchain.i18n.ToolchainTaskMessages
+import org.minekot.toolchain.i18n.ToolchainValidationMessages
 import java.io.File
 import java.net.JarURLConnection
 import java.net.URL
@@ -54,7 +56,7 @@ internal object MineKotLintConfiguration {
     private fun configureDynamicRules(project: Project, lint: LintFeatureBlock) {
         if (!lint.rules.enabled.get()) return
         require(lint.rules.version.isPresent == lint.rules.manifestSha256.isPresent) {
-            "Dynamic MineKot rules require one atomic lint.rules.lock(version, manifestSha256) declaration."
+            ToolchainValidationMessages.rules_lock_atomic()
         }
         val resolutionService = project.gradle.sharedServices.registerIfAbsent(
             "mineKotRulesResolution",
@@ -67,7 +69,7 @@ internal object MineKotLintConfiguration {
         )
         val resolveRules = project.tasks.register("resolveMineKotRules", ResolveMineKotRulesTask::class.java) {
             it.group = null
-            it.description = "Resolves and verifies the exact dynamic MineKot rules lock."
+            it.description = ToolchainTaskMessages.resolveMineKotRules_description()
             it.rulesVersion.set(lint.rules.version.orElse(RulesLockBlock.DEFAULT_VERSION))
             it.manifestSha256.set(
                 lint.rules.manifestSha256.orElse(RulesLockBlock.DEFAULT_MANIFEST_SHA256),
@@ -92,10 +94,23 @@ internal object MineKotLintConfiguration {
     private fun configureMineKotFormat(project: Project) {
         val formatTask = project.tasks.register("mineKotFormatDetekt", Detekt::class.java) {
             it.group = null
-            it.description = "Applies MineKot Detekt auto-corrections."
+            it.description = ToolchainTaskMessages.mineKotFormatDetekt_description()
             it.autoCorrect.set(true)
             it.ignoreFailures.set(true)
-            it.source(project.fileTree("src") { tree -> tree.include("**/*.kt", "**/*.kts") }, project.buildFile)
+            if (project == project.rootProject && project.subprojects.isNotEmpty()) {
+                it.source(
+                    listOfNotNull(
+                        project.buildFile.takeIf { file -> file.isFile },
+                        project.file("settings.gradle.kts").takeIf { file -> file.isFile },
+                        project.fileTree("src/main") { tree -> tree.include("**/*.kt", "**/*.kts") }
+                            .takeIf { project.file("src/main").isDirectory },
+                        project.fileTree("src/test") { tree -> tree.include("**/*.kt", "**/*.kts") }
+                            .takeIf { project.file("src/test").isDirectory },
+                    ),
+                )
+            } else {
+                it.source(project.fileTree("src") { tree -> tree.include("**/*.kt", "**/*.kts") }, project.buildFile)
+            }
             it.pluginClasspath.setFrom(project.configurations.getByName("detektPlugins"))
         }
         project.tasks.named("mineKotFormat") {

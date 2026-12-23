@@ -7,6 +7,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import org.minekot.toolchain.i18n.ToolchainResourceMessages
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import java.io.File
@@ -85,7 +86,7 @@ abstract class WriteMineKotCodestyleTask : DefaultTask() {
         runCatching {
             DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(target)
         }.getOrElse { failure ->
-            throw failure.asGradleException("Failed to parse IntelliJ workspace settings at ${target.path}.")
+            throw failure.asGradleException(ToolchainResourceMessages.xml_parseWorkspaceFailed(target.path))
         }
 
     private fun newWorkspaceDocument(): Document =
@@ -96,7 +97,7 @@ abstract class WriteMineKotCodestyleTask : DefaultTask() {
                 document.appendChild(project)
             }
         }.getOrElse { failure ->
-            throw failure.asGradleException("Failed to create new IntelliJ workspace settings document.")
+            throw failure.asGradleException(ToolchainResourceMessages.xml_createWorkspaceFailed())
         }
 
     private fun Element.childElements(): Sequence<Element> =
@@ -175,14 +176,14 @@ abstract class WriteMineKotCodestyleTask : DefaultTask() {
         val transformer = runCatching {
             TransformerFactory.newInstance().newTransformer()
         }.getOrElse { failure ->
-            throw failure.asGradleException("Failed to initialize XML transformer.")
+            throw failure.asGradleException(ToolchainResourceMessages.xml_initTransformerFailed())
         }
         transformer.setOutputProperty(OutputKeys.INDENT, "yes")
         transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4")
         runCatching {
             transformer.transform(DOMSource(this), StreamResult(writer))
         }.getOrElse { failure ->
-            throw GradleException("Failed to transform document to XML.", failure)
+            throw GradleException(ToolchainResourceMessages.xml_transformFailed(), failure)
         }
         return "${writer.toString().trimEnd()}\n"
     }

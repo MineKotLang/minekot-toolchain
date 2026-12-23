@@ -42,6 +42,9 @@ if (project != rootProject) {
             toolchain {
                 languageVersion.set(JavaLanguageVersion.of(projectJavaVersion))
             }
+            sourceSets.named("main") {
+                resources.setSrcDirs(listOf(rootProject.layout.projectDirectory.dir("src/assets/${project.name}")))
+            }
         }
 
         tasks.withType<JavaCompile>().configureEach {

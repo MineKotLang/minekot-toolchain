@@ -1,0 +1,22 @@
+{
+  "schemaVersion":1,
+  "rulesVersion":"__RULES_VERSION__",
+  "tag":"v__RULES_VERSION__",
+  "commitSha":"__COMMIT_SHA__",
+  "publishedAt":"2026-08-13T00:00:00Z",
+  "jarName":"minekot-rules-__RULES_VERSION__.jar",
+  "jarSize":__JAR_SIZE__,
+  "jarSha256":"__JAR_SHA256__",
+  "spiMajor":1,
+  "minimumCoreVersion":"1.0.0",
+  "maximumCoreVersionExclusive":"2.0.0",
+  "minimumJavaVersion":21,
+  "kotlinPsiBaseline":"2.4.20",
+  "testedHosts":[{
+    "hostType":"DETEKT",
+    "hostVersion":"2.0.0-alpha.6",
+    "kotlinVersion":"2.4.20"
+  }],
+  "catalogProvider":"org.minekot.rules.MineKotRulesCatalog",
+  "configurationSchemaVersion":1
+}

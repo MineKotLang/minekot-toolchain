@@ -6,6 +6,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import org.minekot.toolchain.i18n.ToolchainCodestyleMessages
 
 /**
  * Verifies repository policies that cannot be observed reliably through parsed Kotlin PSI.
@@ -34,7 +35,7 @@ abstract class VerifyMineKotCodestyleTask : DefaultTask() {
                 .filter { file -> file.isFile && file.extension in forbiddenGroovyExtensions }
                 .forEach { file ->
                     val relativePath = file.relativeTo(root).invariantSeparatorsPath
-                    add("${relativePath}: Groovy is forbidden; use Kotlin instead")
+                    add(ToolchainCodestyleMessages.groovy_forbidden(relativePath))
                 }
             root.walkTopDown()
                 .onEnter { directory -> directory.name !in ignoredDirectories }
@@ -44,15 +45,12 @@ abstract class VerifyMineKotCodestyleTask : DefaultTask() {
                 }
                 .forEach { file ->
                     val relativePath = file.relativeTo(root).invariantSeparatorsPath
-                    add("${relativePath}: Detekt baseline artifacts are forbidden")
+                    add(ToolchainCodestyleMessages.baseline_forbidden(relativePath))
                 }
         }
         if (violations.isNotEmpty()) {
             throw GradleException(
-                violations.joinToString(
-                    prefix = "MineKot repository codestyle violations:\n- ",
-                    separator = "\n- ",
-                ),
+                ToolchainCodestyleMessages.violations_header(violations.joinToString(separator = "\n- ")),
             )
         }
     }
@@ -63,13 +61,13 @@ abstract class VerifyMineKotCodestyleTask : DefaultTask() {
         val text = bytes.toString(Charsets.UTF_8)
         return buildList {
             if (bytes.startsWith(utf8Bom)) {
-                add("${relativePath}: remove UTF-8 BOM")
+                add(ToolchainCodestyleMessages.source_removeUtf8Bom(relativePath))
             }
             if ('\r' in text) {
-                add("${relativePath}: use LF line endings")
+                add(ToolchainCodestyleMessages.source_useLf(relativePath))
             }
             if (!text.endsWith('\n') || text.endsWith("\n\n")) {
-                add("${relativePath}: end with exactly one newline")
+                add(ToolchainCodestyleMessages.source_singleFinalNewline(relativePath))
             }
         }
     }

@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Features
+
+- Aggregate subproject `mineKotFormat` and `verifyMineKotCodestyle` tasks onto the root project's `mineKotFormat` and `verifyMineKotCodestyle` tasks.
+- Add the `minekot-lang` (`:lang`) library (`org.minekot.lang`) with `i18n4k` dictionary helpers, reloadable external overrides, and Adventure/MiniMessage integration.
+- Add the `lang { ... }` DSL block and `generateMineKotI18n` task to generate type-safe `i18n4k` bundles in consumer projects.
+- Standardize subproject main resources to `src/assets/<subproject>` (replacing `src/main/resources`) and group library subprojects under `src/libs/`.
+
+### Fixes
+
+- Avoid scanning subproject directories under `src/` in the root project's `mineKotFormatDetekt` task.
+
+### Dependency updates
+
+- Update KSP to `2.3.16` and KotlinPoet to `2.5.0`.
+
 ## 2.0.1 - 2026-12-16
 
 ### Features

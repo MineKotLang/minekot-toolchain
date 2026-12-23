@@ -1,3 +1,8 @@
+import de.comahe.i18n4k.forLocaleTag
+import de.comahe.i18n4k.generator.GenerationTargetPlatform
+import de.comahe.i18n4k.generator.I18n4kGeneratorSettings
+import de.comahe.i18n4k.generator.I18n4kProcessor
+import de.comahe.i18n4k.messages.formatter.MessageFormatterDefault
 import org.gradle.jvm.tasks.Jar
 
 plugins {
@@ -21,6 +26,8 @@ dependencies {
     implementation(libs.bundles.adventure)
     implementation(libs.commonmark)
     implementation(libs.commonmark.tables)
+    implementation(libs.i18n4k.core)
+    implementation(libs.i18n4k.generator)
     implementation(libs.minekot.inspections.detekt)
     implementation(libs.minekot.inspections.core)
     implementation(libs.minekot.inspections.loader)
@@ -46,6 +53,7 @@ val generateMineKotVersions = tasks.register("generateMineKotVersions") {
     val coroutinesVersionValue = libs.versions.kotlinx.coroutines.get()
     val atomicVersionValue = libs.versions.kotlinx.atomicfu.get()
     val adventureVersionValue = libs.versions.adventure.get()
+    val i18n4kVersionValue = libs.versions.i18n4k.get()
 
     inputs.property("toolchainVersion", toolchainVersionValue)
     inputs.property("kotlin", kotlinVersionValue)
@@ -56,6 +64,7 @@ val generateMineKotVersions = tasks.register("generateMineKotVersions") {
     inputs.property("kotlinxCoroutines", coroutinesVersionValue)
     inputs.property("kotlinxAtomicfu", atomicVersionValue)
     inputs.property("adventure", adventureVersionValue)
+    inputs.property("i18n4k", i18n4kVersionValue)
     outputs.dir(outputDir)
 
     doLast {
@@ -71,12 +80,51 @@ val generateMineKotVersions = tasks.register("generateMineKotVersions") {
             kotlinxCoroutines=${coroutinesVersionValue}
             kotlinxAtomicfu=${atomicVersionValue}
             adventure=${adventureVersionValue}
+            i18n4k=${i18n4kVersionValue}
             """.trimIndent()
         file.writeText("${properties}\n")
     }
 }
 
 sourceSets.main.get().resources.srcDir(generateMineKotVersions)
+
+val i18nInputDir = layout.projectDirectory.dir("src/main/i18n")
+val generatedI18nSourcesDir = layout.buildDirectory.dir("generated/sources/i18n4k")
+val generatedI18nResourcesDir = layout.buildDirectory.dir("generated/resources/i18n4k")
+
+val generateI18n4kFiles = tasks.register("generateI18n4kFiles") {
+    group = "build"
+    description = "Generates type-safe i18n4k message bundle accessors."
+    val inputDirProvider = i18nInputDir
+    val sourcesDirProvider = generatedI18nSourcesDir
+    val resourcesDirProvider = generatedI18nResourcesDir
+    inputs.dir(inputDirProvider).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(sourcesDirProvider)
+    outputs.dir(resourcesDirProvider)
+
+    doLast {
+        I18n4kProcessor(
+            inputDirectory = inputDirProvider.asFile,
+            packageName = null,
+            messageFormatter = MessageFormatterDefault,
+            generatorSetting = I18n4kGeneratorSettings(
+                generatedSourceDir = sourcesDirProvider.get().asFile,
+                generatedLanguageFilesDir = resourcesDirProvider.get().asFile,
+                languageFilesDirAndroidRawResourceStyle = false,
+                commentLocale = null,
+                sourceCodeLocales = listOf(forLocaleTag("en")),
+                generationTarget = GenerationTargetPlatform.JVM,
+                valueTypesEnabled = false,
+                valueTypesMapping = emptyMap(),
+                enableJsExportAnnotation = false,
+            ),
+            logger = Logging.getLogger("i18n4k"),
+        ).execute()
+    }
+}
+
+sourceSets.main.get().kotlin.srcDir(generateI18n4kFiles.map { generatedI18nSourcesDir })
+sourceSets.main.get().resources.srcDir(generateI18n4kFiles.map { generatedI18nResourcesDir })
 
 gradlePlugin {
     plugins {

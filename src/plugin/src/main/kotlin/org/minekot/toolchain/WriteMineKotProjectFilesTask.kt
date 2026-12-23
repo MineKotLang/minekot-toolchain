@@ -6,6 +6,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import org.minekot.toolchain.i18n.ToolchainResourceMessages
 import java.io.File
 import java.net.URL
 import java.net.URLDecoder
@@ -48,11 +49,11 @@ abstract class WriteMineKotProjectFilesTask : DefaultTask() {
 
     private fun resourcePaths(root: String): List<String> {
         val resource = javaClass.classLoader.getResource(root)
-            ?: throw GradleException("Missing bundled resource directory ${root}.")
+            ?: throw GradleException(ToolchainResourceMessages.resource_missingDir(root))
         return when (resource.protocol) {
             "file" -> fileResourcePaths(root, resource)
             "jar" -> jarResourcePaths(root, resource)
-            else -> throw GradleException("Unsupported resource protocol ${resource.protocol}.")
+            else -> throw GradleException(ToolchainResourceMessages.resource_unsupportedProtocol(resource.protocol))
         }
     }
 
@@ -76,7 +77,7 @@ abstract class WriteMineKotProjectFilesTask : DefaultTask() {
                     .toList()
             }
         }.getOrElse { failure ->
-            throw failure.asGradleException("Failed to scan bundled resource directory ${root}.")
+            throw failure.asGradleException(ToolchainResourceMessages.resource_scanDirFailed(root))
         }
     }
 

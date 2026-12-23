@@ -17,7 +17,7 @@ class MineKotToolchainUnitTest {
     }
 
     @Test
-    fun `library module descriptors match consolidated 4 modules`() {
+    fun `library module descriptors match toolchain library modules`() {
         val artifacts = mineKotLibraryModuleDescriptors.map { it.artifactId }
         assertEquals(
             listOf(
@@ -26,6 +26,7 @@ class MineKotToolchainUnitTest {
                 "minekot-testing",
                 "minekot-adventure",
                 "minekot-codegen",
+                "minekot-lang",
             ),
             artifacts,
         )
@@ -34,25 +35,10 @@ class MineKotToolchainUnitTest {
     @Test
     fun `markdown verifier handles inline code anchors, nested fences, and policy violations`(@TempDir root: Path) {
         val doc = root.resolve("README.md")
-        val markdown =
-            """
-            # Using `mineKotFormat`
-
-            See [the format guide](#using-minekotformat) and [click here](#missing).
-
-            ````markdown
-            ~~~
-            * inner list is inside a 4-backtick fence
-            ````
-
-            * bad list
-            _bad emphasis_
-
-            | Col A | Col B |
-            | --- | :--- |
-            | Val A | Val B |
-            """.trimIndent()
-        doc.writeText("${markdown}\n")
+        val markdown = javaClass.getResourceAsStream("/fixtures/markdown/verifier-probe.md")!!
+            .bufferedReader()
+            .use { it.readText() }
+        doc.writeText(markdown)
 
         val violations = MineKotMarkdownVerifier.violations(doc.toFile(), root.toFile())
         assertFalse(violations.any { it.contains("#using-minekotformat") })

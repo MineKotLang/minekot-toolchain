@@ -1,14 +1,15 @@
 package org.minekot.toolchain
 
 import org.gradle.api.GradleException
+import org.minekot.toolchain.i18n.ToolchainResourceMessages
 import java.io.File
 
 internal fun ClassLoader.readMineKotResourceText(resourcePath: String): String =
     runCatching {
         getResource(resourcePath)?.readText()
-            ?: throw GradleException("Missing bundled resource ${resourcePath}.")
+            ?: throw GradleException(ToolchainResourceMessages.resource_missing(resourcePath))
     }.getOrElse { failure ->
-        throw failure.asGradleException("Failed to read bundled resource ${resourcePath}.")
+        throw failure.asGradleException(ToolchainResourceMessages.resource_readFailed(resourcePath))
     }
 
 internal fun File.writeMineKotText(text: String) {
@@ -16,14 +17,14 @@ internal fun File.writeMineKotText(text: String) {
     runCatching {
         writeText(text)
     }.getOrElse { failure ->
-        throw failure.asGradleException("Failed to write ${path}.")
+        throw failure.asGradleException(ToolchainResourceMessages.resource_writeFailed(path))
     }
 }
 
 internal fun File.ensureMineKotParentDirectory() {
     val parent = parentFile ?: return
     if (!parent.isDirectory && !parent.mkdirs()) {
-        throw GradleException("Failed to create directory ${parent.path}.")
+        throw GradleException(ToolchainResourceMessages.resource_createDirFailed(parent.path))
     }
 }
 

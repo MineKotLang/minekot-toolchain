@@ -286,15 +286,7 @@ class MineKotToolchainPluginTest {
     @Test
     fun `all regular Detekt tasks exclude generated build sources from codestyle findings`() {
         val projectDirectory = createProject()
-        writeBuildFixture(projectDirectory, "format.gradle.kts")
-        val snippet = """
-
-            kotlin { sourceSets.test { kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/test/kotlin")) } }
-            tasks.register<dev.detekt.gradle.Detekt>("detektGeneratedProbe") {
-                source(layout.buildDirectory.dir("generated/ksp/test/kotlin"))
-            }
-            """.trimIndent()
-        projectDirectory.resolve("build.gradle.kts").toFile().appendText("${snippet}\n")
+        writeBuildFixture(projectDirectory, "generated-sources-exclude.gradle.kts")
         val generatedSource = projectDirectory.resolve("build/generated/ksp/test/kotlin/Generated.kt")
         Files.createDirectories(generatedSource.parent)
         generatedSource.toFile().writeText(
@@ -703,9 +695,7 @@ class MineKotToolchainPluginTest {
             "org.gradle.parallel=true",
             "org.gradle.configureondemand=true",
         )
-        projectDirectory.resolve("README.md").toFile().writeText(
-            "# BROKEN TITLE\nText wrapped\nacross lines.\n\n```\nvalue\n```\n\n[link](#missing)\n",
-        )
+        projectDirectory.resolve("README.md").toFile().writeText(readFixture("markdown/broken-readme.md"))
 
         val result = runGradleAndFail(projectDirectory, "verifyMineKotCodestyle")
 
@@ -766,15 +756,9 @@ class MineKotToolchainPluginTest {
         val commit = "0123456789abcdef0123456789abcdef01234567"
         val evidence = projectDirectory.resolve("docs/releases/v1.2.0.md")
         Files.createDirectories(evidence.parent)
-        val evidenceContent = """
-            # MineKot v1.2.0 release evidence
-
-            Commit: `${commit}`
-
-            - [x] fabric-1.21.8
-            - [x] neoforge-1.21.8
-            """.trimIndent()
-        evidence.toFile().writeText("${evidenceContent}\n")
+        val evidenceContent = readFixture("markdown/release-evidence.md.template")
+            .replace("__COMMIT__", commit)
+        evidence.toFile().writeText(evidenceContent)
 
         val verified = runGradle(
             projectDirectory,
@@ -811,51 +795,7 @@ class MineKotToolchainPluginTest {
     @Test
     fun `dependency blocks default to implementation and support typesafe Configuration overrides`() {
         val projectDirectory = createProject()
-        projectDirectory.resolve("build.gradle.kts").toFile().writeText(
-            """
-            plugins {
-                `java-library`
-                id("org.minekot.toolchain")
-            }
-
-            val customConfig by configurations.creating
-
-            minekotToolchain {
-                common {
-                    configuration(configurations.api)
-                }
-                coroutines {
-                    enabled = true
-                }
-                adventure {
-                    enabled = true
-                    configuration(configurations.compileOnly)
-                }
-                codegen {
-                    enabled = true
-                    configuration(customConfig)
-                }
-                testing {
-                    configuration(configurations.testRuntimeOnly)
-                }
-            }
-
-            tasks.register("printDependencyConfigurations") {
-                val apiDeps = configurations.getByName("api").dependencies.map { it.name }
-                val implDeps = configurations.getByName("implementation").dependencies.map { it.name }
-                val compileOnlyDeps = configurations.getByName("compileOnly").dependencies.map { it.name }
-                val customDeps = configurations.getByName("customConfig").dependencies.map { it.name }
-                val testRuntimeDeps = configurations.getByName("testRuntimeOnly").dependencies.map { it.name }
-                doLast {
-                    println("API=" + apiDeps.joinToString(","))
-                    println("IMPL=" + implDeps.joinToString(","))
-                    println("COMPILE_ONLY=" + compileOnlyDeps.joinToString(","))
-                    println("CUSTOM=" + customDeps.joinToString(","))
-                    println("TEST_RUNTIME=" + testRuntimeDeps.joinToString(","))
-                }
-            }
-            """.trimIndent(),
-        )
+        writeBuildFixture(projectDirectory, "dependency-configurations.gradle.kts")
 
         val result = runGradle(projectDirectory, "printDependencyConfigurations")
 
@@ -865,6 +805,27 @@ class MineKotToolchainPluginTest {
         assertTrue(result.output.contains("COMPILE_ONLY=") && result.output.contains("minekot-adventure"))
         assertTrue(result.output.contains("CUSTOM=minekot-codegen"))
         assertTrue(result.output.contains("TEST_RUNTIME=minekot-testing"))
+    }
+
+    @Test
+    fun `root mineKotFormat and verifyMineKotCodestyle trigger subprojects under src`() {
+        val projectDirectory = createProject()
+        projectDirectory.resolve("settings.gradle.kts").toFile().appendText(
+            "\n${readFixture("settings/sub-under-src.settings.gradle.kts")}",
+        )
+        writeBuildFixture(projectDirectory, "lint-non-autocorrect.gradle.kts")
+        val subDirectory = projectDirectory.resolve("src/sub")
+        Files.createDirectories(subDirectory.resolve("src/main/kotlin"))
+        writeBuildFixture(subDirectory, "lint-non-autocorrect.gradle.kts")
+        subDirectory.resolve("src/main/kotlin/Example.kt").toFile().writeText("fun example(): Unit = Unit\n")
+
+        val formatResult = runGradle(projectDirectory, ":mineKotFormat")
+        assertEquals(TaskOutcome.SUCCESS, formatResult.task(":mineKotFormat")?.outcome)
+        assertEquals(TaskOutcome.SUCCESS, formatResult.task(":sub:mineKotFormat")?.outcome)
+
+        val codestyleResult = runGradle(projectDirectory, ":verifyMineKotCodestyle")
+        assertEquals(TaskOutcome.SUCCESS, codestyleResult.task(":verifyMineKotCodestyle")?.outcome)
+        assertEquals(TaskOutcome.SUCCESS, codestyleResult.task(":sub:verifyMineKotCodestyle")?.outcome)
     }
 
     private fun createProject(repositoriesMode: String = "FAIL_ON_PROJECT_REPOS"): Path {
@@ -893,30 +854,12 @@ class MineKotToolchainPluginTest {
     private fun cacheRulesRelease(userHome: Path): CachedRulesFixture {
         val jar = "verified offline rules jar".encodeToByteArray()
         val jarDigest = jar.sha256()
-        val manifest = """
-            {
-              "schemaVersion":1,
-              "rulesVersion":"${RULES_VERSION}",
-              "tag":"v${RULES_VERSION}",
-              "commitSha":"${"0".repeat(40)}",
-              "publishedAt":"2026-08-13T00:00:00Z",
-              "jarName":"minekot-rules-${RULES_VERSION}.jar",
-              "jarSize":${jar.size},
-              "jarSha256":"${jarDigest}",
-              "spiMajor":1,
-              "minimumCoreVersion":"1.0.0",
-              "maximumCoreVersionExclusive":"2.0.0",
-              "minimumJavaVersion":21,
-              "kotlinPsiBaseline":"2.4.20",
-              "testedHosts":[{
-                "hostType":"DETEKT",
-                "hostVersion":"2.0.0-alpha.6",
-                "kotlinVersion":"2.4.20"
-              }],
-              "catalogProvider":"org.minekot.rules.MineKotRulesCatalog",
-              "configurationSchemaVersion":1
-            }
-        """.trimIndent().encodeToByteArray()
+        val manifest = readFixture("rules-manifest.json.template")
+            .replace("__RULES_VERSION__", RULES_VERSION)
+            .replace("__COMMIT_SHA__", "0".repeat(40))
+            .replace("__JAR_SIZE__", jar.size.toString())
+            .replace("__JAR_SHA256__", jarDigest)
+            .encodeToByteArray()
         val manifestDigest = manifest.sha256()
         val receipt = RulesVerificationReceipt(
             manifestDigest,
@@ -930,6 +873,33 @@ class MineKotToolchainPluginTest {
             .promote(jar, manifest, receipt)
             .close()
         return CachedRulesFixture(jar, manifestDigest)
+    }
+
+    @Test
+    fun `configures subproject assets directory and lang i18n generation`(
+        @org.junit.jupiter.api.io.TempDir projectDirectory: Path,
+    ) {
+        projectDirectory.resolve("settings.gradle.kts").toFile()
+            .writeText(readFixture("settings/assets-lang.settings.gradle.kts"))
+        writeBuildFixture(projectDirectory, "assets-lang-root.gradle.kts")
+        val appDir = projectDirectory.resolve("app")
+        Files.createDirectories(appDir)
+        writeBuildFixture(appDir, "assets-lang-app.gradle.kts")
+        val assetsDir = projectDirectory.resolve("src/assets/app")
+        Files.createDirectories(assetsDir)
+        assetsDir.resolve("greeting.txt").toFile().writeText("hello\n")
+
+        val i18nDir = appDir.resolve("src/main/i18n/org/example/i18n")
+        Files.createDirectories(i18nDir)
+        i18nDir.resolve("AppMessages_en.properties").toFile().writeText("welcome = Welcome!\n")
+
+        val srcDir = appDir.resolve("src/main/kotlin/org/example")
+        Files.createDirectories(srcDir)
+        srcDir.resolve("Main.kt").toFile().writeText(readFixture("kotlin/assets-lang-main.kt"))
+
+        val result = runGradle(projectDirectory, ":app:processResources", ":app:compileKotlin")
+        assertTrue(result.output.contains("generateMineKotI18n"))
+        assertTrue(appDir.resolve("build/resources/main/greeting.txt").toFile().isFile)
     }
 
     private fun writeGradleProperties(projectDirectory: Path, vararg lines: String) {

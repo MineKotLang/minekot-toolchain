@@ -45,4 +45,5 @@ internal val mineKotLibraryModuleDescriptors: List<MineKotLibraryModuleDescripto
     MineKotLibraryModuleDescriptor(":libraries:minekot-testing", "minekot-testing"),
     MineKotLibraryModuleDescriptor(":libraries:minekot-adventure", "minekot-adventure"),
     MineKotLibraryModuleDescriptor(":libraries:minekot-codegen", "minekot-codegen"),
+    MineKotLibraryModuleDescriptor(":libraries:minekot-lang", "minekot-lang"),
 )

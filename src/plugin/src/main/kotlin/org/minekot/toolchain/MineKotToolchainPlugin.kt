@@ -9,6 +9,7 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.minekot.toolchain.i18n.ToolchainTaskMessages
 
 /**
  * Applies MineKot build, dependency, publishing, and lint conventions.
@@ -48,6 +49,13 @@ class MineKotToolchainPlugin : Plugin<Project> {
             )
             it.toolchain.vendor.convention(JvmVendorSpec.ADOPTIUM)
             it.withSourcesJar()
+            if (project != project.rootProject) {
+                it.sourceSets.named("main") { sourceSet ->
+                    sourceSet.resources.setSrcDirs(
+                        listOf(project.rootProject.layout.projectDirectory.dir("src/assets/${project.name}")),
+                    )
+                }
+            }
         }
         project.tasks.withType(AbstractArchiveTask::class.java).configureEach {
             it.isPreserveFileTimestamps = false
@@ -67,7 +75,7 @@ class MineKotToolchainPlugin : Plugin<Project> {
         if (project == project.rootProject && project.tasks.findByName("cleanFinalArtifacts") == null) {
             project.tasks.register("cleanFinalArtifacts", CleanFinalArtifactsTask::class.java) {
                 it.group = "build"
-                it.description = "Backs up and cleans the final artifacts directory."
+                it.description = ToolchainTaskMessages.cleanFinalArtifacts_description()
                 it.finalDirectory.set(project.layout.projectDirectory.dir("final"))
                 it.backupDirectory.set(project.layout.projectDirectory.dir("final_bak"))
             }
@@ -76,31 +84,40 @@ class MineKotToolchainPlugin : Plugin<Project> {
         val writeMineKotCodestyle =
             project.tasks.register("writeMineKotCodestyle", WriteMineKotCodestyleTask::class.java) {
                 it.group = null
-                it.description = "Writes MineKot codestyle templates into the project root."
+                it.description = ToolchainTaskMessages.writeMineKotCodestyle_description()
                 it.outputDirectory.set(project.layout.projectDirectory)
             }
         project.tasks.register("writeMineKotProjectFiles", WriteMineKotProjectFilesTask::class.java) {
             it.group = null
-            it.description = "Writes missing MineKot project standard files into the project root."
+            it.description = ToolchainTaskMessages.writeMineKotProjectFiles_description()
             it.outputDirectory.set(project.layout.projectDirectory)
         }
         project.tasks.register("mineKotSmokeTest") {
             it.group = "verification"
-            it.description = "Runs the MineKot smoke verification task set."
+            it.description = ToolchainTaskMessages.mineKotSmokeTest_description()
             it.dependsOn("check", "verifyMineKotCodestyle")
         }
         val verifyMineKotCodestyle =
             project.tasks.register("verifyMineKotCodestyle", VerifyMineKotCodestyleTask::class.java) {
                 it.group = "verification"
-                it.description = "Verifies raw source files and repository-level MineKot codestyle policy."
+                it.description = ToolchainTaskMessages.verifyMineKotCodestyle_description()
                 it.projectDirectory.set(project.layout.projectDirectory)
             }
         project.tasks.named("check") {
             it.dependsOn(verifyMineKotCodestyle)
         }
-        project.tasks.register("mineKotFormat") {
+        val mineKotFormat = project.tasks.register("mineKotFormat") {
             it.group = "minekot"
-            it.description = "Applies deterministic MineKot Detekt auto-corrections."
+            it.description = ToolchainTaskMessages.mineKotFormat_description()
+        }
+        if (project != project.rootProject) {
+            project.rootProject.tasks.matching { task -> task.name == "mineKotFormat" }.configureEach { rootFormat ->
+                rootFormat.dependsOn(mineKotFormat)
+            }
+            project.rootProject.tasks.matching { task -> task.name == "verifyMineKotCodestyle" }
+                .configureEach { rootVerify ->
+                    rootVerify.dependsOn(verifyMineKotCodestyle)
+                }
         }
         project.tasks.withType(ProcessResources::class.java).configureEach {
             it.mustRunAfter(writeMineKotCodestyle)
@@ -110,7 +127,7 @@ class MineKotToolchainPlugin : Plugin<Project> {
         }
         project.tasks.register("mineKotInit") {
             it.group = "minekot"
-            it.description = "Writes MineKot project and codestyle files into the project root."
+            it.description = ToolchainTaskMessages.mineKotInit_description()
             it.dependsOn("writeMineKotProjectFiles", "writeMineKotCodestyle")
         }
 

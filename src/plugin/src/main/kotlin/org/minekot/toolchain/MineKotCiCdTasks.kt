@@ -11,6 +11,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.api.tasks.Optional
 import org.gradle.work.DisableCachingByDefault
+import org.minekot.toolchain.i18n.ToolchainCiCdMessages
 import java.net.HttpURLConnection
 import java.net.URI
 import java.nio.charset.StandardCharsets
@@ -89,18 +90,22 @@ abstract class VerifyMineKotChangesTask : DefaultTask() {
                 val relative = file.relativeTo(root).invariantSeparatorsPath
                 val category = relative.substringBefore('/')
                 when {
-                    file.extension != "md" -> "${relative}: fragment must use .md extension"
-                    category !in allowedCategories -> "${relative}: unsupported category ${category}"
-                    file.readBytes().startsWithUtf8Bom() -> "${relative}: UTF-8 BOM is forbidden"
-                    "\r" in file.readText() -> "${relative}: CRLF is forbidden"
-                    file.readText().isBlank() -> "${relative}: fragment is empty"
-                    !file.readText().endsWith("\n") -> "${relative}: final newline is required"
+                    file.extension != "md" -> ToolchainCiCdMessages.changes_fragment_extension(relative)
+                    category !in allowedCategories -> ToolchainCiCdMessages.changes_fragment_category(
+                        relative,
+                        category,
+                    )
+
+                    file.readBytes().startsWithUtf8Bom() -> ToolchainCiCdMessages.changes_fragment_utf8Bom(relative)
+                    "\r" in file.readText() -> ToolchainCiCdMessages.changes_fragment_crlf(relative)
+                    file.readText().isBlank() -> ToolchainCiCdMessages.changes_fragment_empty(relative)
+                    !file.readText().endsWith("\n") -> ToolchainCiCdMessages.changes_fragment_finalNewline(relative)
                     else -> null
                 }
             }
             .toList()
         check(violations.isEmpty()) {
-            "Invalid MineKot changelog fragments:\n${violations.joinToString(separator = "\n")}"
+            ToolchainCiCdMessages.changes_fragments_invalid(violations.joinToString(separator = "\n"))
         }
     }
 }
@@ -134,12 +139,12 @@ abstract class PrepareMineKotReleaseTask : DefaultTask() {
     @TaskAction
     fun prepareRelease() {
         val version = releaseVersion.get()
-        require(releaseVersionPattern.matches(version)) { "Unsupported release version ${version}." }
+        require(releaseVersionPattern.matches(version)) { ToolchainCiCdMessages.release_version_unsupported(version) }
         val root = fragmentsDirectory.get().asFile
         val fragments = root.walkTopDown()
             .filter { file -> file.isFile && file.extension == "md" }
             .groupBy { file -> file.relativeTo(root).invariantSeparatorsPath.substringBefore('/') }
-        require(fragments.isNotEmpty()) { "No MineKot changelog fragments exist." }
+        require(fragments.isNotEmpty()) { ToolchainCiCdMessages.changes_fragments_none() }
 
         val section = buildString {
             append("## ${version} - ${releaseDate.get()}\n\n")
@@ -160,7 +165,9 @@ abstract class PrepareMineKotReleaseTask : DefaultTask() {
             val merged = "# Changelog\n\n${section}${body}".trimEnd()
             writeText("${merged}\n")
         }
-        fragments.values.flatten().forEach { file -> check(file.delete()) { "Cannot remove ${file}." } }
+        fragments.values.flatten().forEach { file ->
+            check(file.delete()) { ToolchainCiCdMessages.changes_fragment_deleteFailed(file) }
+        }
         root.walkBottomUp().filter { file -> file.isDirectory && file != root }.forEach { directory ->
             directory.delete()
         }
@@ -208,17 +215,17 @@ abstract class VerifyMineKotReleaseTask : DefaultTask() {
         val version = releaseVersion.get()
         val tag = releaseTag.get()
         val commit = releaseCommit.get()
-        require(releaseVersionPattern.matches(version)) { "Unsupported release version ${version}." }
-        check(tag == "${tagPrefix.get()}${version}") { "Release tag ${tag} does not match version ${version}." }
-        check(commit == protectedBranchCommit.get()) { "Release tag must point at current protected branch head." }
+        require(releaseVersionPattern.matches(version)) { ToolchainCiCdMessages.release_version_unsupported(version) }
+        check(tag == "${tagPrefix.get()}${version}") { ToolchainCiCdMessages.release_tag_mismatch(tag, version) }
+        check(commit == protectedBranchCommit.get()) { ToolchainCiCdMessages.release_tag_notAtProtectedHead() }
         if ('-' in version) return
 
         val evidence = evidenceDirectory.get().asFile.resolve("${tag}.md")
-        check(evidence.isFile) { "Stable release evidence is missing: ${evidence}." }
+        check(evidence.isFile) { ToolchainCiCdMessages.release_evidence_missing(evidence) }
         val content = evidence.readText()
-        check("Commit: `${commit}`" in content) { "Release evidence commit does not match ${commit}." }
+        check("Commit: `${commit}`" in content) { ToolchainCiCdMessages.release_evidence_commitMismatch(commit) }
         val missingItems = requiredEvidenceItems.get().filterNot { item -> "- [x] ${item}" in content }
-        check(missingItems.isEmpty()) { "Release evidence is incomplete: ${missingItems}." }
+        check(missingItems.isEmpty()) { ToolchainCiCdMessages.release_evidence_incomplete(missingItems) }
     }
 }
 
@@ -245,12 +252,12 @@ abstract class AssembleMineKotReleaseTask : DefaultTask() {
     fun assembleRelease() {
         val source = artifactsDirectory.get().asFile
         val expected = expectedArtifacts.get()
-        check(expected.size == expected.toSet().size) { "Expected release artifact names must be unique." }
+        check(expected.size == expected.toSet().size) { ToolchainCiCdMessages.release_artifacts_duplicateExpected() }
         val candidates = source.walkTopDown().filter { file -> file.isFile }.groupBy { file -> file.name }
         val missing = expected.filterNot(candidates::containsKey)
         val duplicates = expected.filter { name -> candidates[name].orEmpty().size > 1 }
-        check(missing.isEmpty()) { "Missing release artifacts: ${missing}." }
-        check(duplicates.isEmpty()) { "Duplicate release artifacts: ${duplicates}." }
+        check(missing.isEmpty()) { ToolchainCiCdMessages.release_artifacts_missing(missing) }
+        check(duplicates.isEmpty()) { ToolchainCiCdMessages.release_artifacts_duplicate(duplicates) }
 
         val output = bundleDirectory.get().asFile
         output.deleteRecursively()
@@ -300,9 +307,9 @@ abstract class VerifyMineKotRemotePublicationTask : DefaultTask() {
     @TaskAction
     fun verifyRemotePublication() {
         val paths = expectedPaths.get().sorted()
-        require(paths.isNotEmpty()) { "At least one remote Maven path is required." }
+        require(paths.isNotEmpty()) { ToolchainCiCdMessages.remotePublication_pathsRequired() }
         require(username.isPresent == password.isPresent) {
-            "Maven repository username and password must be configured together."
+            ToolchainCiCdMessages.remotePublication_credentialsMismatch()
         }
         val existing = paths.filter(::existsRemotely)
         val state = when (existing.size) {
@@ -320,7 +327,7 @@ abstract class VerifyMineKotRemotePublicationTask : DefaultTask() {
             writeText("${ciCdJson.encodeToString(report)}\n")
         }
         if (state == MineKotRemotePublicationState.PARTIAL) {
-            throw GradleException("Partial Maven publication detected; inspect ${reportFile.get().asFile}.")
+            throw GradleException(ToolchainCiCdMessages.remotePublication_partial(reportFile.get().asFile))
         }
     }
 
@@ -340,7 +347,7 @@ abstract class VerifyMineKotRemotePublicationTask : DefaultTask() {
                 in HTTP_SUCCESS_RANGE -> true
                 HTTP_NOT_FOUND -> false
                 else -> throw GradleException(
-                    "Maven repository returned HTTP ${responseCode} for ${path}.",
+                    ToolchainCiCdMessages.remotePublication_httpError(responseCode, path),
                 )
             }
         } finally {

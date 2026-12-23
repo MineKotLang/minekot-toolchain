@@ -4,10 +4,12 @@ import org.gradle.api.Action
 import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.minekot.toolchain.i18n.ToolchainValidationMessages
 import javax.inject.Inject
 
 /**
@@ -97,6 +99,11 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
         objects.versionedFeatureBlock(false, MineKotToolchainVersions.adventure)
 
     /**
+     * Internationalization and dictionary helpers (`i18n4k` + `minekot-lang`, opt-in).
+     */
+    val lang: LangFeatureBlock = objects.newInstance(LangFeatureBlock::class.java)
+
+    /**
      * MineKot Detekt and codestyle integration.
      */
     val lint: LintFeatureBlock = objects.lintFeatureBlock(true)
@@ -147,6 +154,9 @@ abstract class MineKotToolchainExtension @Inject constructor(objects: ObjectFact
 
     /** Configures Adventure utilities. */
     fun adventure(action: Action<in VersionedFeatureBlock>) = action.execute(adventure)
+
+    /** Configures internationalization and dictionary utilities. */
+    fun lang(action: Action<in LangFeatureBlock>) = action.execute(lang)
 
     /** Configures lint integration. */
     fun lint(action: Action<in LintFeatureBlock>) = action.execute(lint)
@@ -317,6 +327,27 @@ abstract class VersionedFeatureBlock @Inject constructor(objects: ObjectFactory)
 }
 
 /**
+ * Internationalization and dictionary feature options (`minekot-lang` + `i18n4k`).
+ */
+abstract class LangFeatureBlock @Inject constructor(
+    objects: ObjectFactory,
+    layout: ProjectLayout,
+) : VersionedFeatureBlock(objects) {
+    /** Whether `i18n4k` Kotlin bundle accessors should be generated from [i18nDirectory] when present. */
+    val generateBundles: Property<Boolean> = objects.property(Boolean::class.java)
+
+    /** Directory containing `.properties` message bundles. */
+    val i18nDirectory: DirectoryProperty = objects.directoryProperty()
+        .convention(layout.projectDirectory.dir("src/main/i18n"))
+
+    /** Locale tags compiled directly into generated Kotlin objects. */
+    val sourceCodeLocales: ListProperty<String> = objects.listProperty(String::class.java)
+
+    /** Optional base package name for generated bundles. */
+    val packageName: Property<String> = objects.property(String::class.java)
+}
+
+/**
  * MineKot Detekt lint integration options.
  */
 abstract class LintFeatureBlock @Inject constructor(objects: ObjectFactory) : FeatureBlock(objects) {
@@ -350,8 +381,12 @@ abstract class RulesLockBlock @Inject constructor(objects: ObjectFactory) {
 
     /** Selects one exact rules release atomically. */
     fun lock(version: String, manifestSha256: String) {
-        require(version.matches(Regex("1\\.0\\.[0-9]+"))) { "Invalid MineKot rules version: ${version}" }
-        require(manifestSha256.matches(Regex("[0-9a-f]{64}"))) { "Invalid MineKot rules manifest SHA-256." }
+        require(version.matches(Regex("1\\.0\\.[0-9]+"))) {
+            ToolchainValidationMessages.rules_version_invalid(version)
+        }
+        require(manifestSha256.matches(Regex("[0-9a-f]{64}"))) {
+            ToolchainValidationMessages.rules_manifestSha256_invalid()
+        }
         this.version.set(version)
         this.manifestSha256.set(manifestSha256)
         enabled.set(true)

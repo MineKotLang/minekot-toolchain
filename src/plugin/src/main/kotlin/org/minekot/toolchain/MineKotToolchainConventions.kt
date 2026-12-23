@@ -12,7 +12,10 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.compile.JavaCompile
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.minekot.toolchain.i18n.ToolchainTaskMessages
+import org.minekot.toolchain.i18n.ToolchainValidationMessages
 import java.net.URI
 
 /** Applies MineKot extension conventions, repositories, build, publishing, shadow, dependencies, and CI/CD wiring. */
@@ -157,6 +160,14 @@ internal object MineKotToolchainConventions {
             false,
             MineKotToolchainVersions.adventure,
         )
+        extension.lang.configureVersionedConventions(
+            project,
+            "lang",
+            false,
+            MineKotToolchainVersions.i18n4k,
+        )
+        extension.lang.generateBundles.convention(true)
+        extension.lang.sourceCodeLocales.convention(listOf("en"))
         extension.lint.enabled.gradlePropertyConvention(project, "minekotToolchain.lint.enabled", true)
         extension.ciCd.enabled.gradlePropertyConvention(project, "minekotToolchain.ciCd.enabled", false)
         extension.ciCd.tagPrefix.gradlePropertyConvention(project, "minekotToolchain.ciCd.tagPrefix", "v")
@@ -169,18 +180,18 @@ internal object MineKotToolchainConventions {
     }
 
     fun configureCiCd(project: Project, ciCd: CiCdFeatureBlock) {
-        require(project == project.rootProject) { "MineKot CI/CD can only be enabled on the root project." }
+        require(project == project.rootProject) { ToolchainValidationMessages.ciCd_rootProjectOnly() }
         val verifyChanges =
             project.tasks.register("verifyMineKotChanges", VerifyMineKotChangesTask::class.java) { task ->
                 task.group = "verification"
-                task.description = "Verifies typed MineKot changelog fragments."
+                task.description = ToolchainTaskMessages.verifyMineKotChanges_description()
                 task.fragmentsDirectory.set(ciCd.fragmentsDirectory)
                 task.categories.set(ciCd.changelogCategories)
             }
         project.tasks.named("check") { task -> task.dependsOn(verifyChanges) }
         project.tasks.register("writeMineKotCiMetadata", WriteMineKotCiMetadataTask::class.java) { task ->
             task.group = "minekot"
-            task.description = "Writes stable MineKot CI matrix metadata."
+            task.description = ToolchainTaskMessages.writeMineKotCiMetadata_description()
             task.supportedVersions.set(ciCd.supportedVersions)
             task.publicationProjects.set(ciCd.publicationProjects)
             task.tagPrefix.set(ciCd.tagPrefix)
@@ -188,7 +199,7 @@ internal object MineKotToolchainConventions {
         }
         project.tasks.register("prepareMineKotRelease", PrepareMineKotReleaseTask::class.java) { task ->
             task.group = "minekot"
-            task.description = "Folds changelog fragments into a checked-in release section."
+            task.description = ToolchainTaskMessages.releaseMineKotChangelog_description()
             task.fragmentsDirectory.set(ciCd.fragmentsDirectory)
             task.categories.set(ciCd.changelogCategories)
             task.changelogFile.set(ciCd.changelogFile)
@@ -197,7 +208,7 @@ internal object MineKotToolchainConventions {
         }
         project.tasks.register("verifyMineKotRelease", VerifyMineKotReleaseTask::class.java) { task ->
             task.group = "verification"
-            task.description = "Verifies MineKot release tag, branch head, and stable evidence."
+            task.description = ToolchainTaskMessages.verifyMineKotRelease_description()
             task.releaseTag.set(project.providers.gradleProperty("releaseTag"))
             task.releaseVersion.set(project.providers.gradleProperty("releaseVersion"))
             task.releaseCommit.set(project.providers.gradleProperty("releaseCommit"))
@@ -208,7 +219,7 @@ internal object MineKotToolchainConventions {
         }
         project.tasks.register("assembleMineKotRelease", AssembleMineKotReleaseTask::class.java) { task ->
             task.group = "build"
-            task.description = "Creates verified MineKot release bundle and checksums."
+            task.description = ToolchainTaskMessages.assembleMineKotRelease_description()
             task.artifactsDirectory.set(ciCd.artifactsDirectory)
             task.expectedArtifacts.set(ciCd.expectedArtifacts)
             task.bundleDirectory.set(ciCd.releaseBundleDirectory)
@@ -218,7 +229,7 @@ internal object MineKotToolchainConventions {
             VerifyMineKotRemotePublicationTask::class.java,
         ) { task ->
             task.group = "verification"
-            task.description = "Rejects partial remote MineKot Maven publications."
+            task.description = ToolchainTaskMessages.verifyMineKotRemotePublication_description()
             task.repositoryUrl.set(project.providers.gradleProperty("mineKotCiCdRepositoryUrl"))
             task.expectedPaths.set(
                 project.providers.gradleProperty("mineKotCiCdRemotePaths").map { value ->
@@ -231,7 +242,7 @@ internal object MineKotToolchainConventions {
         }
         project.tasks.register("stageMineKotPublication") { task ->
             task.group = "publishing"
-            task.description = "Stages selected MineKot Maven publications in the configured static repository."
+            task.description = ToolchainTaskMessages.stageMineKotPublication_description()
             task.dependsOn(
                 ciCd.publicationProjects.map { paths ->
                     paths.map { path -> "${path}:publishMavenJavaPublicationToStaticRepository" }
@@ -240,7 +251,7 @@ internal object MineKotToolchainConventions {
         }
         project.tasks.register("publishMineKotPublication") { task ->
             task.group = "publishing"
-            task.description = "Publishes selected MineKot Maven publications to the MineKot repository."
+            task.description = ToolchainTaskMessages.publishMineKotPublication_description()
             task.dependsOn(
                 ciCd.publicationProjects.map { paths ->
                     paths.map { path -> "${path}:publishMavenJavaPublicationToMinekotRepository" }
@@ -397,6 +408,43 @@ internal object MineKotToolchainConventions {
                 minekotDependency(dependencyGroup, "minekot-testing", toolchainVersion),
             )
         }
+        if (extension.lang.enabled.get()) {
+            val langConfiguration = extension.lang.configurationName.get()
+            val i18n4kVersion = extension.lang.libraryVersion.get()
+            project.dependencies.add(langConfiguration, "de.comahe.i18n4k:i18n4k-core-jvm:${i18n4kVersion}")
+            project.dependencies.add(
+                langConfiguration,
+                minekotDependency(dependencyGroup, "minekot-lang", toolchainVersion),
+            )
+            configureLangI18n(project, extension.lang)
+        }
+    }
+
+    private fun configureLangI18n(project: Project, lang: LangFeatureBlock) {
+        if (!lang.generateBundles.get()) {
+            return
+        }
+        val inputDirectory = lang.i18nDirectory.get().asFile
+        if (!inputDirectory.isDirectory) {
+            return
+        }
+        val generatedSourcesDir = project.layout.buildDirectory.dir("generated/sources/i18n4k")
+        val generatedResourcesDir = project.layout.buildDirectory.dir("generated/resources/i18n4k")
+        val generateTask = project.tasks.register("generateMineKotI18n", GenerateMineKotI18nTask::class.java) { task ->
+            task.group = "build"
+            task.description = ToolchainTaskMessages.generateMineKotI18n_description()
+            task.inputDirectory.set(lang.i18nDirectory)
+            task.packageName.set(lang.packageName)
+            task.sourceCodeLocales.set(lang.sourceCodeLocales)
+            task.generatedSourcesDirectory.set(generatedSourcesDir)
+            task.generatedResourcesDirectory.set(generatedResourcesDir)
+        }
+        project.extensions.getByType(KotlinJvmProjectExtension::class.java).sourceSets.named("main") { sourceSet ->
+            sourceSet.kotlin.srcDir(generateTask.flatMap { it.generatedSourcesDirectory })
+        }
+        project.extensions.getByType(JavaPluginExtension::class.java).sourceSets.named("main") { sourceSet ->
+            sourceSet.resources.srcDir(generateTask.flatMap { it.generatedResourcesDirectory })
+        }
     }
 
     private fun minekotDependency(group: String, moduleName: String, version: String): String =
@@ -449,11 +497,11 @@ internal object MineKotToolchainConventions {
         when (lowercase()) {
             "true" -> true
             "false" -> false
-            else -> throw GradleException("Gradle property ${name} must be true or false, but was '${this}'.")
+            else -> throw GradleException(ToolchainValidationMessages.gradleProperty_boolean_invalid(name, this))
         }
 
     private fun String.toMineKotIntProperty(name: String): Int =
-        toIntOrNull() ?: throw GradleException("Gradle property ${name} must be an integer, but was '${this}'.")
+        toIntOrNull() ?: throw GradleException(ToolchainValidationMessages.gradleProperty_integer_invalid(name, this))
 
     private const val DEFAULT_RELEASES_URL = "https://maven2.minekot.org/releases"
     private const val DEFAULT_SNAPSHOTS_URL = "https://maven2.minekot.org/snapshots"

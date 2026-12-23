@@ -1,5 +1,6 @@
 package org.minekot.toolchain
 
+import org.minekot.toolchain.i18n.ToolchainResourceMessages
 import java.util.*
 
 /**
@@ -10,7 +11,7 @@ internal object MineKotToolchainVersions {
         Properties().apply {
             val stream = MineKotToolchainVersions::class.java.classLoader
                 .getResourceAsStream("minekot-toolchain-versions.properties")
-                ?: error("Missing generated minekot-toolchain-versions.properties resource.")
+                ?: error(ToolchainResourceMessages.resource_versionsMissing())
             stream.use(::load)
         }
     }
@@ -24,4 +25,5 @@ internal object MineKotToolchainVersions {
     val kotlinxCoroutines: String get() = properties.getProperty("kotlinxCoroutines")
     val kotlinxAtomicfu: String get() = properties.getProperty("kotlinxAtomicfu")
     val adventure: String get() = properties.getProperty("adventure")
+    val i18n4k: String get() = properties.getProperty("i18n4k")
 }

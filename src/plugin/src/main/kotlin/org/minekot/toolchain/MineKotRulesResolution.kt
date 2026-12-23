@@ -12,6 +12,7 @@ import org.minekot.inspections.loader.runtime.ContentAddressedRulesCache
 import org.minekot.inspections.loader.runtime.DefaultRulesResolver
 import org.minekot.inspections.loader.runtime.RulesChannelIndexCache
 import org.minekot.inspections.loader.runtime.SigstoreRulesSignatureVerifier
+import org.minekot.toolchain.i18n.ToolchainRulesMessages
 import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.net.http.HttpClient
@@ -82,12 +83,12 @@ abstract class ResolveMineKotRulesTask : DefaultTask() {
                 ?.firstOrNull { release -> release.version == version }
                 ?.let { release ->
                     require(release.manifestSha256 == digest) {
-                        "Rules $version manifest digest differs from the verified stable channel."
+                        ToolchainRulesMessages.rules_manifestDigestMismatch(version)
                     }
                     require(!release.securityRevoked) {
-                        "Rules $version are security-revoked by the verified stable channel."
+                        ToolchainRulesMessages.rules_securityRevoked(version)
                     }
-                    if (release.withdrawn) logger.warn("Pinned MineKot rules $version were withdrawn from stable.")
+                    if (release.withdrawn) logger.warn(ToolchainRulesMessages.rules_withdrawn(version))
                 }
             val resolver = DefaultRulesResolver(
                 transport = JdkRulesHttpTransport(),
@@ -145,7 +146,7 @@ private class JdkRulesHttpTransport : RulesHttpTransport {
                 val count = input.read(buffer)
                 if (count < 0) break
                 require(output.size().toLong() + count <= request.maximumBytes) {
-                    "Rules response exceeds byte limit."
+                    ToolchainRulesMessages.rules_responseTooLarge()
                 }
                 output.write(buffer, 0, count)
             }

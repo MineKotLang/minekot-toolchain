@@ -10,13 +10,23 @@ enableFeaturePreview("NO_IMPLICIT_LOOKUP_IN_PARENT_PROJECTS")
 // -------===={ Subprojects }====-------
 
 include(":plugin")
-include(":kotlin")
-include(":testing")
-include(":adventure")
-include(":codegen")
 
-rootProject.children.forEach {
-    it.projectDir = file("src/${it.name}")
+val libraryProjects = setOf(
+    "kotlin",
+    "testing",
+    "adventure",
+    "codegen",
+    "lang",
+).onEach { include(it) }
+
+rootProject.children.forEach { project ->
+    project.projectDir = file(
+        when (project.name) {
+            in libraryProjects -> "src/libs/${project.name}"
+
+            else -> "src/${project.name}"
+        },
+    )
 }
 
 // -------===={ Plugin Management }====-------
